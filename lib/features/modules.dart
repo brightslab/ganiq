@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/registry/calculator_module.dart';
 import '../core/registry/calculator_registry.dart';
+import 'compare/bank_modules.dart';
+import 'compare/funds_screen.dart';
 import 'converters/converter_modules.dart';
 import 'everyday/everyday_modules.dart';
 import 'investments/investment_modules.dart';
@@ -35,5 +37,8 @@ CalculatorRegistry buildRegistry() => CalculatorRegistry([
   ...everydayModules,
   ...converterModules,
   ...investmentModules,
+  compareDeposits,
+  compareFunds,
   ...loanModules,
+  compareLoans,
 ]);

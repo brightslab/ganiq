@@ -20,7 +20,7 @@ Future<String> httpGetText(Uri uri, {int maxBytes = 256 * 1024}) async {
         }
       }
       return utf8.decode(bytes.takeBytes());
-    }().timeout(const Duration(seconds: 15));
+    }().timeout(const Duration(seconds: 30));
   } finally {
     client.close(force: true);
   }

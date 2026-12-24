@@ -35,6 +35,7 @@ Future<AppServices> pump(
     registry: buildRegistry(),
     clock: () => DateTime(2026, 12, 24, 10),
     fxFetcher: () async => throw Exception('offline'),
+    fundFetcher: (_) async => throw Exception('offline'),
     metalFetcher: metals ?? (_) async => throw Exception('offline'),
     native: native,
   );
@@ -258,6 +259,23 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('₹38,241.98'), findsOneWidget);
     expect(find.text('for 2.783 g'), findsOneWidget);
+  });
+
+  testWidgets('fund comparison opens offline and follows the choices', (
+    t,
+  ) async {
+    final s = await pump(t, const Size(420, 900));
+    await t.enterText(find.byType(TextField), 'mutual funds');
+    await t.pumpAndSettle();
+    await t.tap(find.text('Compare Funds'));
+    await t.pumpAndSettle();
+    expect(s.funds.isBundled, isTrue);
+    await t.tap(find.text('Large cap'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Flexi cap').last);
+    await t.pumpAndSettle();
+    expect(find.text('₹4,55,171.03'), findsWidgets);
+    expect(find.text('Bank of India Flexi Cap Fund'), findsWidgets);
   });
 
   testWidgets('impossible conversions explain themselves', (t) async {

@@ -113,11 +113,15 @@ class TableBlock extends ResultBlock {
     required this.rows,
     this.label = 'Yearly',
     this.alternate,
+    this.wideFirst = false,
   });
   final List<String> columns;
   final List<List<ResultValue>> rows;
   final String label;
   final TableBlock? alternate;
+
+  /// Gives the first column room for names instead of short labels.
+  final bool wideFirst;
 }
 
 /// Hook for a renderer the built-in blocks do not cover.

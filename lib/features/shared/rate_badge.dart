@@ -15,6 +15,7 @@ class RateBadge extends StatelessWidget {
     required this.onRefresh,
     this.error,
     this.note,
+    this.dateOnly = false,
     this.staleText = 'More than a day old',
   });
   final DateTime asOf;
@@ -24,13 +25,14 @@ class RateBadge extends StatelessWidget {
   final VoidCallback onRefresh;
   final String? error;
   final String? note;
+  final bool dateOnly;
   final String staleText;
 
   @override
   Widget build(BuildContext context) {
     final c = OmniColors.of(context);
     final t = Theme.of(context).textTheme;
-    final when = formatDateTime(asOf.toLocal());
+    final when = dateOnly ? formatDate(asOf) : formatDateTime(asOf.toLocal());
     return Well(
       child: Row(
         children: [

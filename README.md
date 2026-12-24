@@ -1,7 +1,7 @@
 # OmniCalc
 
 An offline-first, all-in-one calculator for Windows and Android, built from one
-Flutter codebase: 31 calculators, a 3D slab interface, exact decimal maths, and
+Flutter codebase: 34 calculators, a 3D slab interface, exact decimal maths, and
 no third-party runtime plugins.
 
 ![Dashboard](docs/screenshots/desktop-home-light.png)

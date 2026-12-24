@@ -250,10 +250,15 @@ class _TableViewState extends State<_TableView> {
             children: [
               for (final (i, s) in cells.indexed)
                 Expanded(
-                  flex: i == 0 ? 2 : 3,
+                  flex: i > 0
+                      ? 3
+                      : b.wideFirst
+                      ? 6
+                      : 2,
                   child: Text(
                     s,
                     maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     textAlign: i == 0 ? TextAlign.start : TextAlign.end,
                     style: head
                         ? t.bodySmall!.copyWith(fontWeight: FontWeight.w700)
@@ -292,7 +297,7 @@ class _TableViewState extends State<_TableView> {
         ],
         LayoutBuilder(
           builder: (context, box) {
-            final need = 112.0 * b.columns.length;
+            final need = 112.0 * (b.columns.length + (b.wideFirst ? 1.2 : 0));
             final width = box.maxWidth > need ? box.maxWidth : need;
             return Scrollbar(
               controller: _across,

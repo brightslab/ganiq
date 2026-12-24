@@ -1,6 +1,9 @@
 /// App-wide services, created once in main and read through [AppScope].
 library;
 
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../core/converters/catalog.dart';
@@ -9,6 +12,7 @@ import '../core/format/number_formatter.dart';
 import '../core/registry/calculator_registry.dart';
 import '../data/platform/native_bridge.dart';
 import '../data/repositories/custom_unit_repository.dart';
+import '../data/repositories/fund_repository.dart';
 import '../data/repositories/fx_repository.dart';
 import '../data/repositories/history_repository.dart';
 import '../data/repositories/metal_repository.dart';
@@ -21,6 +25,7 @@ class AppServices {
     required this.registry,
     FxFetcher? fxFetcher,
     MetalFetcher? metalFetcher,
+    FundFetcher? fundFetcher,
     DateTime Function()? clock,
     this.native = const NativeBridge(),
   }) : units = buildUnitRegistry(),
@@ -29,6 +34,16 @@ class AppServices {
        favorites = FavoritesRepository(store),
        fx = FxRepository(store, fetcher: fxFetcher, clock: clock),
        metals = MetalRepository(store, fetcher: metalFetcher, clock: clock),
+       funds = FundRepository(
+         store,
+         () async => utf8.decode(
+           Uint8List.sublistView(
+             await rootBundle.load('assets/data/funds.json'),
+           ),
+         ),
+         fetcher: fundFetcher,
+         clock: clock,
+       ),
        now = clock ?? DateTime.now {
     customUnits = CustomUnitRepository(store, units);
   }
@@ -40,6 +55,9 @@ class AppServices {
   final FavoritesRepository favorites;
   final FxRepository fx;
   final MetalRepository metals;
+
+  /// Loads and updates itself when the fund screen opens.
+  final FundRepository funds;
   final NativeBridge native;
   final DateTime Function() now;
   late final CustomUnitRepository customUnits;

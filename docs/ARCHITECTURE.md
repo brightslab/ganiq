@@ -94,6 +94,20 @@ asks a service only when its rates are due (currency daily, metals after six
 hours), and at most every 30 minutes if one cannot be reached. A failed or
 implausible reply never replaces the saved rates.
 
+| Value | Source | Updated |
+|---|---|---|
+| Currency | open.er-api.com | Daily, when the app opens |
+| Gold, silver | gold-api.com | Every 6 hours, when the app opens |
+| Fund prices | Association of Mutual Funds in India | When the fund screen opens and prices are over 40 hours old |
+| Bank rates | The banks' websites, `lib/data/bank_rates.dart` | With each app release |
+
+Fund history up to the build date is in `assets/data/funds.json`. Later month
+ends are downloaded once each and kept with the saved prices.
+
+Banks offer no rate service. Before a release, run
+`python tool/check_bank_rates.py`; it lists every bank page whose date no longer
+matches. Correct the figures by hand, then change `bankRatesChecked`.
+
 ## Precision rules
 
 - Money and factors are `Dec`, never `double`. `double` appears only to draw

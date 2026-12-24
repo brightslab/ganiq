@@ -10,7 +10,7 @@ the GitHub workflow are written but have not been run either.
 | Check | Result |
 |---|---|
 | Static analysis | 0 issues |
-| Automated tests | 216 of 216 pass |
+| Automated tests | 258 of 258 pass |
 | Windows release app | Built, started, closed cleanly |
 | Android APK | Built; signature and 16 KB alignment verified |
 | Speech on Windows | Whisper tested on synthetic voices; **real voices not measured** |
@@ -73,7 +73,7 @@ Frame times from a profile build (`tool/perf_main.dart`). The budget is 16.7 ms.
 This is a fast PC. Expect a mid-range phone to be several times slower, so measure
 there before promising 60 fps.
 
-- **Layout:** all 31 calculators and all four tabs were opened at 320×568,
+- **Layout:** all 34 calculators and all four tabs were opened at 320×568,
   390×844 with 160% text, and 1280×800. None overflowed.
 - **Contrast:** all text is at least 4.5:1 on every surface in both themes.
 - **Accessibility:** dashboard targets are labelled and at least 48 px. Buttons work
@@ -106,7 +106,8 @@ from plain noise.
   last download, then to rates built in on 24 December 2026, and always shows the
   date. Your own rates override both.
 - **Network:** HTTPS requests to `open.er-api.com` for currency and
-  `api.gold-api.com` for metals, when the app opens and rates are due. They can be
+  `api.gold-api.com` for metals, when the app opens and rates are due, and to
+  `portal.amfiindia.com` for fund prices from the fund screen. They can be
   turned off in Settings. They send no input or identifier; like any web request,
   they reveal the device's IP address. Replies are size-limited and
   checked, and a bad reply never replaces good rates.
@@ -127,6 +128,14 @@ from plain noise.
 
 **Assumptions to know about**
 
+- Bank rates are copies made on 25 December 2026 from the banks' own pages.
+  Eight public-sector banks have deposit rates; only State Bank of India and Bank
+  of Baroda have loan rates. Canara Bank, Bank of India, Bank of Maharashtra and
+  Indian Overseas Bank could not be read.
+- Bank of Baroda's loan rates are its current 8.65% benchmark plus the published
+  spreads, because the effective rates printed on its page used the older 8.15%.
+- Fund results are past results of 139 funds at least five years old. Closed funds
+  are missing, which flatters the averages.
 - Gold and silver are estimates: world price, exchange rate and 15% import duty.
   Enter your jeweller's rate for an exact value. If the duty changes, edit it on
   the screen until the app is updated.

@@ -38,6 +38,7 @@ void main() {
         registry: buildRegistry(),
         clock: () => DateTime(2026, 12, 25, 1),
         fxFetcher: () async => throw Exception('offline'),
+        fundFetcher: (_) async => throw Exception('offline'),
         metalFetcher: (_) async => throw Exception('offline'),
       );
       s.settings.themeMode = mode;
@@ -107,6 +108,19 @@ void main() {
       ThemeMode.light,
       module: 'metals',
       inputs: {'weight': '2.783'},
+    );
+    for (final (name, id) in [
+      ('phone-compare-fd', 'compare_deposits'),
+      ('phone-compare-loans', 'compare_loans'),
+      ('phone-compare-funds', 'compare_funds'),
+    ]) {
+      await shot(name, phone, ThemeMode.light, module: id);
+    }
+    await shot(
+      'desktop-funds-dark',
+      desk,
+      ThemeMode.dark,
+      module: 'compare_funds',
     );
     await shot('phone-keypad-light', phone, ThemeMode.light, tab: 'Keypad');
     await shot(

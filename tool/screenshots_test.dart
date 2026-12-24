@@ -27,6 +27,7 @@ void main() {
       String? tab,
       Map<String, Object?>? inputs,
       double scroll = 0,
+      String? ask,
     }) async {
       if (only != null && !name.contains(only)) return;
       t.view
@@ -48,6 +49,10 @@ void main() {
       await t.pumpAndSettle();
       if (tab != null) {
         await t.tap(find.text(tab).last);
+        await t.pumpAndSettle();
+      }
+      if (ask != null) {
+        await t.enterText(find.byType(TextField), ask);
         await t.pumpAndSettle();
       }
       if (module != null) {
@@ -88,6 +93,12 @@ void main() {
       inputs: {'prepay': true, 'lump': '500000'},
     );
     await shot('phone-home-dark', phone, ThemeMode.dark);
+    await shot(
+      'phone-voice-light',
+      phone,
+      ThemeMode.light,
+      ask: 'five feet ten inches to centimetres',
+    );
     await shot('phone-keypad-light', phone, ThemeMode.light, tab: 'Keypad');
     await shot(
       'phone-scientific-dark',

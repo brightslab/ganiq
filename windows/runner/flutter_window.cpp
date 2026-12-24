@@ -1,8 +1,17 @@
 #include "flutter_window.h"
 
+#include <flutter/standard_method_codec.h>
+
 #include <optional>
+#include <string>
+#include <utility>
 
 #include "flutter/generated_plugin_registrant.h"
+
+namespace {
+// Carries a SpeechReply* back from the listening thread.
+constexpr UINT kSpeechReplyMessage = WM_APP + 1;
+}  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -25,6 +34,7 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  SetUpChannel();
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -39,7 +49,52 @@ bool FlutterWindow::OnCreate() {
   return true;
 }
 
+void FlutterWindow::SetUpChannel() {
+  channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+      flutter_controller_->engine()->messenger(), "omnicalc/native",
+      &flutter::StandardMethodCodec::GetInstance());
+  channel_->SetMethodCallHandler([this](const auto& call, auto result) {
+    if (call.method_name() == "stopListening") {
+      speech_.Stop();
+      result->Success();
+      return;
+    }
+    if (call.method_name() != "listen") {
+      result->NotImplemented();
+      return;
+    }
+    const auto* args = std::get_if<flutter::EncodableMap>(call.arguments());
+    const std::string* grammar = nullptr;
+    if (args) {
+      const auto it = args->find(flutter::EncodableValue("grammar"));
+      if (it != args->end()) grammar = std::get_if<std::string>(&it->second);
+    }
+    if (!grammar) {
+      result->Error("unavailable", "Missing grammar");
+    } else if (!speech_.Start(GetHandle(), kSpeechReplyMessage, *grammar)) {
+      result->Error("cancelled", "Already listening");
+    } else {
+      listening_ = std::move(result);
+    }
+  });
+}
+
+void FlutterWindow::OnSpeechReply(std::unique_ptr<SpeechReply> reply) {
+  speech_.Finish();
+  if (!listening_) return;
+  const auto result = std::move(listening_);
+  if (reply->error.empty()) {
+    result->Success(flutter::EncodableValue(
+        flutter::EncodableList{flutter::EncodableValue(reply->text)}));
+  } else {
+    result->Error(reply->error);
+  }
+}
+
 void FlutterWindow::OnDestroy() {
+  speech_.Stop();
+  listening_ = nullptr;
+  channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -51,6 +106,12 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  if (message == kSpeechReplyMessage) {
+    OnSpeechReply(std::unique_ptr<SpeechReply>(
+        reinterpret_cast<SpeechReply*>(lparam)));
+    return 0;
+  }
+
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =

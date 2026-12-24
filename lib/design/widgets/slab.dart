@@ -358,7 +358,8 @@ class SlabIconButton extends StatelessWidget {
     selected: selected,
     depth: Depth.chip,
     radius: Radii.field,
-    padding: const EdgeInsets.all(Space.m),
+    // 48 px wide with the 20 px icon, the smallest comfortable target.
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Space.m),
     semanticLabel: label,
     tooltip: label,
     child: Icon(icon, size: 20),

@@ -29,6 +29,9 @@ lib/
     converters/
       unit.dart                Unit, UnitDimension, UnitRegistry, overrides
       catalog.dart             Built-in units and their exact factors
+      spoken_words.dart        Everyday names for units and currencies
+      spoken_conversion.dart   Reads "two and a half lakh rupees to dollars"
+      speech_grammar.dart      The sentences Windows listens for
     registry/
       calculator_module.dart   What a calculator is
       calculator_registry.dart Central catalogue and search
@@ -37,7 +40,7 @@ lib/
     format/number_formatter.dart
   data/
     storage/                   KeyValueStore: atomic JSON files
-    platform/                  Data folder and Android share sheet
+    platform/                  Data folder, share sheet and speech input
     repositories/              Settings, history, favourites, units, FX rates
   design/
     tokens.dart                Colour, depth, spacing and motion tokens
@@ -62,6 +65,16 @@ read the clock or disk, so every formula is a pure function.
 
 Validation, history, favourites, copy, share, search and keyboard support come
 from the shared code, so a module contains only its schema and formula.
+
+## How speech works
+
+1. The microphone button calls `NativeBridge.listen`, which returns text.
+2. That text goes into the Home search box, so it can be corrected by typing.
+3. `SpokenConversionParser` reads it, and `ConversionCard` shows the answer.
+
+Android opens the phone's own speech prompt, so OmniCalc needs no microphone
+permission. Windows uses its offline recogniser with a grammar built from
+`spoken_words.dart`, in `windows/runner/speech_listener.cpp`.
 
 ## Precision rules
 

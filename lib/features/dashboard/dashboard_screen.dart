@@ -2,12 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/navigation.dart';
 import '../../app/services.dart';
+import '../../core/converters/speech_grammar.dart';
+import '../../core/converters/spoken_conversion.dart';
 import '../../core/math_engine/expression.dart';
 import '../../core/registry/calculator_module.dart';
+import '../../data/platform/native_bridge.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/controls.dart';
 import '../../design/widgets/slab.dart';
 import '../../design/widgets/tilt_card.dart';
+import 'conversion_card.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -18,12 +22,62 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   String _query = '';
   final FocusNode _searchFocus = FocusNode();
+  bool _listening = false;
+
+  /// Shown under the search box when listening gave no answer.
+  String? _speechNote;
+
+  static const _example = 'Say something like “5 kilometres to miles”';
 
   @override
   void dispose() {
     _searchFocus.dispose();
     super.dispose();
   }
+
+  void _setQuery(String v) => setState(() {
+    _query = v;
+    _speechNote = null;
+  });
+
+  Future<void> _toggleListening() async {
+    final s = AppScope.of(context);
+    if (_listening) return s.native.stopListening();
+    _searchFocus.unfocus();
+    setState(() {
+      _listening = true;
+      _speechNote = null;
+    });
+    final heard = await s.native.listen(
+      prompt: _example,
+      grammar: () => buildSpeechGrammar(s.units, s.fx.codes),
+    );
+    if (!mounted) return;
+    final parser = SpokenConversionParser(s.units, s.fx.codes);
+    setState(() {
+      _listening = false;
+      if (heard.problem case final SpeechProblem p) {
+        _speechNote = _explain(p);
+      } else {
+        // The phone's best guess is not always the one that makes sense.
+        _query = heard.guesses.firstWhere(
+          (g) => parser.parse(g) != null,
+          orElse: () => heard.guesses.first,
+        );
+      }
+    });
+  }
+
+  static String? _explain(SpeechProblem p) => switch (p) {
+    SpeechProblem.cancelled => null,
+    SpeechProblem.notHeard => 'Didn’t catch a conversion. $_example.',
+    SpeechProblem.noPermission =>
+      'Windows is blocking the microphone. In Windows Settings, open '
+          'Privacy & security, then Microphone, and allow desktop apps.',
+    SpeechProblem.unavailable =>
+      'Speech isn’t available on this device. You can type the same words '
+          'here instead.',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +86,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final t = Theme.of(context).textTheme;
     final searching = _query.trim().isNotEmpty;
     final hits = searching ? s.registry.search(_query) : const [];
+    // So does a typed or spoken conversion: "5 km to miles".
+    final asked = searching
+        ? SpokenConversionParser(s.units, s.fx.codes).parse(_query)
+        : null;
+    final answer = asked == null ? null : ConversionAnswer.of(asked, s, f);
     // The search box answers sums too: "1200*18%" shows its result.
-    final sum = searching && RegExp(r'\d.*[+\-−*/×÷^%(]').hasMatch(_query)
+    final sum =
+        searching &&
+            answer == null &&
+            RegExp(r'\d.*[+\-−*/×÷^%(]').hasMatch(_query)
         ? const ExpressionEvaluator().preview(_query)
         : null;
 
@@ -54,30 +116,73 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(height: Space.m),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 620),
-                  child: WellField(
-                    value: _query,
-                    label: 'Search calculators or type a sum',
-                    hint: 'Search, or type a sum like 1200 × 18%',
-                    numeric: false,
-                    focusNode: _searchFocus,
-                    leading: const Icon(Icons.search_rounded),
-                    trailing: searching
-                        ? IconButton(
-                            tooltip: 'Clear search',
-                            icon: const Icon(Icons.close_rounded),
-                            onPressed: () => setState(() => _query = ''),
-                          )
-                        : null,
-                    onChanged: (v) => setState(() => _query = v),
-                    onSubmitted: (_) {
-                      if (hits.length == 1) openModule(context, hits.single);
-                    },
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: WellField(
+                          value: _query,
+                          label:
+                              'Search calculators, or type a sum or conversion',
+                          hint: 'Search, 1200 × 18%, or 5 km to miles',
+                          numeric: false,
+                          maxLength: 160,
+                          focusNode: _searchFocus,
+                          leading: const Icon(Icons.search_rounded),
+                          trailing: searching
+                              ? IconButton(
+                                  tooltip: 'Clear search',
+                                  icon: const Icon(Icons.close_rounded),
+                                  onPressed: () => _setQuery(''),
+                                )
+                              : null,
+                          onChanged: _setQuery,
+                          onSubmitted: (_) {
+                            if (answer != null) {
+                              answer.open(context);
+                            } else if (hits.length == 1) {
+                              openModule(context, hits.single);
+                            }
+                          },
+                        ),
+                      ),
+                      if (s.native.hasSpeech) ...[
+                        const SizedBox(width: Space.s),
+                        SlabIconButton(
+                          icon: _listening
+                              ? Icons.stop_rounded
+                              : Icons.mic_rounded,
+                          label: _listening
+                              ? 'Stop listening'
+                              : 'Speak a conversion',
+                          paintwork: _listening ? Candy.rose : Candy.aqua,
+                          onPressed: _toggleListening,
+                        ),
+                      ],
+                    ],
                   ),
                 ),
+                if (_listening || _speechNote != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.m),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        _listening ? 'Listening… $_example.' : _speechNote!,
+                        style: t.bodyLarge,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
           if (searching) ...[
+            if (answer != null)
+              _pad(
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.l),
+                  child: ConversionCard(answer),
+                ),
+              ),
             if (sum != null)
               _pad(
                 Padding(
@@ -93,13 +198,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             if (hits.isNotEmpty)
               _grid(hits.cast<CalculatorModule>())
-            else if (sum == null)
+            else if (sum == null && answer == null)
               _pad(
                 Padding(
                   padding: const EdgeInsets.only(top: Space.xl),
                   child: Text(
-                    'No calculator matches “${_query.trim()}”. '
-                    'Try a word like loan, tax or acre.',
+                    'Nothing matches “${_query.trim()}”. '
+                    'Try a word like loan or tax, or 5 km to miles.',
                     style: t.bodyLarge,
                   ),
                 ),

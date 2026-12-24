@@ -22,7 +22,7 @@ if ((Test-Path $WorkDir) -and -not (Test-Path $marker) -and (Get-ChildItem $Work
 New-Item -ItemType Directory -Force $WorkDir | Out-Null
 New-Item -ItemType File -Force $marker | Out-Null
 
-robocopy $source $WorkDir /MIR /NFL /NDL /NJH /NJS /NP `
+robocopy $source $WorkDir /MIR /R:5 /W:1 /NFL /NDL /NJH /NJS /NP `
   /XD build .dart_tool .gradle ephemeral dist .git .idea .cxx .kotlin `
   /XF .omnicalc-build-mirror local.properties GeneratedPluginRegistrant.java gradlew gradlew.bat gradle-wrapper.jar | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "Copying the project failed (robocopy $LASTEXITCODE)" }
@@ -40,7 +40,7 @@ switch ($Target) {
     $release = Join-Path $WorkDir 'build\windows\x64\runner\Release'
     Compress-Archive "$release\*" (Join-Path $dist 'OmniCalc-windows-portable.zip') -Force
     $out = Join-Path $dist 'OmniCalc-windows'
-    robocopy $release $out /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
+    robocopy $release $out /MIR /R:2 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw 'Copying the app failed. Is OmniCalc still open?' }
   }
   'apk' { Copy-Item (Join-Path $WorkDir 'build\app\outputs\flutter-apk\app-release.apk') (Join-Path $dist 'OmniCalc.apk') -Force }

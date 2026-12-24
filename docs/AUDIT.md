@@ -10,10 +10,11 @@ the GitHub workflow are written but have not been run either.
 | Check | Result |
 |---|---|
 | Static analysis | 0 issues |
-| Automated tests | 72 of 72 pass |
+| Automated tests | 179 of 179 pass |
 | Windows release app | Built, started, closed cleanly |
 | Android APK | Built; signature and 16 KB alignment verified |
-| APK on a real phone | **Not tested** |
+| Speech on Windows | Phrase list and listening tested; **not tried with a real voice** |
+| APK on a real phone | **Not tested**, including speech |
 | Inno Setup installer | **Not built here** (Inno Setup is not installed) |
 | GitHub Actions workflow | **Not run** (YAML syntax checked only) |
 
@@ -80,6 +81,18 @@ too short to tap comfortably; custom text styles dropped the system font; page
 transitions missed 17 frames of 225; slider drags rebuilt the whole form (median
 build 10.4 ms, now 2.5 ms).
 
+### Speech
+
+- The sentence reader passes 60 sentence tests and 38 number tests, including
+  lakh, crore, “five feet ten inches” and “pounds” as weight or money.
+- The Windows phrase list was tested with two synthetic voices, US and British,
+  using the older Windows recogniser because it accepts sound files. It heard
+  30 of 32 conversions correctly; “tola” became “tonne” once, and “bigha”
+  became “biswa” once. Unrelated sentences were ignored.
+- The recogniser the app uses loads the same list, listens for 7 seconds and
+  stops on request, and never runs past 14. Accuracy with real voices and accents is not measured.
+- The answer always names both units or currencies, so a mishearing is visible.
+
 ## 3. Security, offline use and edge cases
 
 - **Offline:** everything works without a connection. Currency falls back to the
@@ -89,6 +102,9 @@ build 10.4 ms, now 2.5 ms).
   screen, and it can be turned off. It sends no input or identifier; like any web
   request, it reveals the device's IP address. Replies are size-limited and
   checked, and a bad reply never replaces good rates.
+- **Speech:** the microphone opens only after a tap on its button. On Windows,
+  recognition is offline and no audio is saved. On Android, the phone's speech
+  app does the listening and may send audio to its maker, such as Google.
 - **Input:** the keypad uses a fixed grammar with limits on length, nesting and
   number size. Nothing is ever executed as code.
 - **Storage:** private app folder, written so that a crash keeps the last good
@@ -118,6 +134,7 @@ build 10.4 ms, now 2.5 ms).
 
 **Known limits**
 
+- Speech covers unit and currency conversions, in English.
 - English only, and no iOS, macOS or web build.
 - One rate change and one one-time part-payment per loan, plus monthly and yearly
   extras.
@@ -133,6 +150,7 @@ build 10.4 ms, now 2.5 ms).
 | New calculator | `CalculatorModule` in `features/modules.dart` |
 | Unusual input or chart | `CustomInput`, `CustomBlock` |
 | New land unit or unit type | `catalog.dart`, or Edit units in the app |
+| More spoken names, or another language | `spoken_words.dart` |
 | New loan type | One `_loan(...)` call |
 | Several rate changes or part-payments | `LoanPlan`, with `RowsInput` for the list |
 | PPF, NPS, gratuity, income tax | `finance.dart` plus a module |
@@ -141,7 +159,8 @@ build 10.4 ms, now 2.5 ms).
 
 ## Before you publish
 
-1. Install the APK on a phone. Try the keypad, a loan, sharing, and vibration.
+1. Install the APK on a phone. Try the keypad, a loan, sharing, vibration and
+   the microphone.
 2. Create your signing key, and choose a permanent `applicationId`.
 3. Push to GitHub and confirm the first workflow run passes.
 4. Run the installer that the workflow builds.

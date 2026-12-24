@@ -7,6 +7,7 @@ import 'package:omnicalc/app/omni_app.dart';
 import 'package:omnicalc/app/services.dart';
 import 'package:omnicalc/core/format/number_formatter.dart';
 import 'package:omnicalc/core/registry/calculator_module.dart';
+import 'package:omnicalc/data/platform/native_bridge.dart';
 import 'package:omnicalc/data/storage/key_value_store.dart';
 import 'package:omnicalc/design/tokens.dart';
 import 'package:omnicalc/features/modules.dart';
@@ -19,6 +20,7 @@ Future<AppServices> pump(
   Size size, {
   ThemeMode mode = ThemeMode.light,
   double text = 1,
+  NativeBridge native = const FakeSpeech(SpeechOutcome.heard([])),
 }) async {
   t.view
     ..physicalSize = size
@@ -31,6 +33,7 @@ Future<AppServices> pump(
     registry: buildRegistry(),
     clock: () => DateTime(2026, 12, 24, 10),
     fxFetcher: () async => throw Exception('offline'),
+    native: native,
   );
   s.settings
     ..themeMode = mode
@@ -38,6 +41,21 @@ Future<AppServices> pump(
   await t.pumpWidget(OmniApp(services: s));
   await t.pumpAndSettle();
   return s;
+}
+
+class FakeSpeech extends NativeBridge {
+  const FakeSpeech(this.outcome);
+  final SpeechOutcome outcome;
+  @override
+  bool get hasSpeech => true;
+  @override
+  Future<SpeechOutcome> listen({
+    required String prompt,
+    required String Function() grammar,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    return outcome;
+  }
 }
 
 double _luminance(Color c) => c.computeLuminance();
@@ -135,6 +153,87 @@ void main() {
     expect(find.text('= 36'), findsNothing);
   });
 
+  Future<void> speak(WidgetTester t) async {
+    await t.tap(find.byIcon(Icons.mic_rounded));
+    await t.pump();
+    expect(find.textContaining('Listening…'), findsOneWidget);
+    expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
+    await t.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.textContaining('Listening…'), findsNothing);
+  }
+
+  testWidgets('a spoken conversion shows its answer and opens the converter', (
+    t,
+  ) async {
+    await pump(
+      t,
+      const Size(420, 900),
+      native: const FakeSpeech(
+        SpeechOutcome.heard(['five kilometres two miles', '5 km to miles']),
+      ),
+    );
+    await speak(t);
+    expect(find.text('3.106855961 mi'), findsOneWidget);
+    expect(find.textContaining('Nothing matches'), findsNothing);
+    await t.tap(find.text('3.106855961 mi'));
+    await t.pumpAndSettle();
+    expect(find.text('Length & Distance'), findsWidgets);
+    expect(find.text('5 km is'), findsOneWidget);
+  });
+
+  testWidgets('spoken money shows the rate date and opens Currency', (t) async {
+    await pump(
+      t,
+      const Size(320, 568),
+      text: 1.6,
+      native: const FakeSpeech(SpeechOutcome.heard([r'$100 to rupees'])),
+    );
+    await speak(t);
+    expect(find.text('INR 9,291.34'), findsOneWidget);
+    expect(find.textContaining('24 Dec 2026'), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await t.tap(find.text('INR 9,291.34'));
+    await t.pumpAndSettle();
+    expect(find.text('USD 100.00 is about'), findsOneWidget);
+  });
+
+  for (final (problem, note) in [
+    (SpeechProblem.notHeard, 'Didn’t catch a conversion'),
+    (SpeechProblem.noPermission, 'blocking the microphone'),
+    (SpeechProblem.unavailable, 'Speech isn’t available'),
+    (SpeechProblem.cancelled, null),
+  ]) {
+    testWidgets('speech problem is explained: ${problem.name}', (t) async {
+      await pump(
+        t,
+        const Size(320, 568),
+        text: 1.6,
+        native: FakeSpeech(SpeechOutcome.failed(problem)),
+      );
+      await speak(t);
+      expect(t.takeException(), isNull);
+      if (note != null) {
+        expect(find.textContaining(note), findsOneWidget);
+        await t.enterText(find.byType(TextField), 'loan');
+        await t.pumpAndSettle();
+        expect(find.textContaining(note), findsNothing);
+      }
+    });
+  }
+
+  testWidgets('impossible conversions explain themselves', (t) async {
+    await pump(t, const Size(420, 900));
+    await t.enterText(find.byType(TextField), '-500 celsius to fahrenheit');
+    await t.pumpAndSettle();
+    expect(find.text('Below absolute zero'), findsOneWidget);
+    await t.enterText(find.byType(TextField), '-5 km to miles');
+    await t.pumpAndSettle();
+    expect(find.text('Must be 0 or more'), findsOneWidget);
+    await t.enterText(find.byType(TextField), '0 km/h to min/km');
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('dashboard search answers sums and reports no match', (t) async {
     await pump(t, const Size(420, 900));
     await t.enterText(find.byType(TextField), '1200*18%');
@@ -142,7 +241,7 @@ void main() {
     expect(find.text('= 216'), findsOneWidget);
     await t.enterText(find.byType(TextField), 'zebra');
     await t.pumpAndSettle();
-    expect(find.textContaining('No calculator matches'), findsOneWidget);
+    expect(find.textContaining('Nothing matches'), findsOneWidget);
   });
 
   testWidgets('screen readers get labelled, large enough targets', (t) async {

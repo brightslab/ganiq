@@ -5,6 +5,17 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+/// Why listening gave no text.
+enum SpeechProblem { cancelled, notHeard, noPermission, unavailable }
+
+/// What was heard, best guess first, or why nothing was.
+class SpeechOutcome {
+  const SpeechOutcome.heard(this.guesses) : problem = null;
+  const SpeechOutcome.failed(SpeechProblem this.problem) : guesses = const [];
+  final List<String> guesses;
+  final SpeechProblem? problem;
+}
+
 class NativeBridge {
   const NativeBridge();
   static const _channel = MethodChannel('omnicalc/native');
@@ -35,6 +46,51 @@ class NativeBridge {
       return false;
     } on MissingPluginException {
       return false;
+    }
+  }
+
+  bool get hasSpeech => Platform.isAndroid || Platform.isWindows;
+
+  /// Listens for one sentence. Android shows its own speech prompt; Windows
+  /// recognises offline, and only sentences that fit [grammar].
+  Future<SpeechOutcome> listen({
+    required String prompt,
+    required String Function() grammar,
+  }) async {
+    try {
+      final args = <String, String>{'prompt': prompt};
+      if (Platform.isWindows) {
+        final dir = await (await dataDirectory()).create(recursive: true);
+        final file = File('${dir.path}\\speech.grxml');
+        await file.writeAsString(grammar());
+        args['grammar'] = file.path;
+      }
+      final heard = await _channel.invokeListMethod<String>('listen', args);
+      return heard == null || heard.isEmpty
+          ? const SpeechOutcome.failed(SpeechProblem.notHeard)
+          : SpeechOutcome.heard(heard);
+    } on PlatformException catch (e) {
+      return SpeechOutcome.failed(switch (e.code) {
+        'cancelled' => SpeechProblem.cancelled,
+        'not_heard' => SpeechProblem.notHeard,
+        'no_permission' => SpeechProblem.noPermission,
+        _ => SpeechProblem.unavailable,
+      });
+    } on MissingPluginException {
+      return const SpeechOutcome.failed(SpeechProblem.unavailable);
+    } on FileSystemException {
+      return const SpeechOutcome.failed(SpeechProblem.unavailable);
+    }
+  }
+
+  /// Ends [listen] early; it then reports [SpeechProblem.cancelled].
+  Future<void> stopListening() async {
+    try {
+      await _channel.invokeMethod<void>('stopListening');
+    } on PlatformException {
+      // Nothing was listening.
+    } on MissingPluginException {
+      // No speech on this platform.
     }
   }
 }

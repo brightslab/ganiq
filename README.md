@@ -13,6 +13,9 @@ no third-party runtime plugins.
 | Investments | FD, RD, SIP with step-up, lumpsum, SWP, CAGR, XIRR |
 | Loans | Home, car, personal and education EMI, with schedules, part-payments and rate changes |
 
+**Speak a conversion:** tap the microphone on Home and say “5 kilometres to
+miles” or “100 dollars in rupees”. Typing the same words works too.
+
 ## Run it
 
 ```powershell

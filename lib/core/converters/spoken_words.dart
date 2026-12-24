@@ -7,7 +7,8 @@ const speechHint =
     'Unit and currency conversions. 5 kilometres to miles. 2 lakh rupees to '
     'dollars. 10 tola to grams. 1 bigha to acres. 3 guntha to square feet. '
     '5 feet 10 inches to centimetres. 1 crore rupees to dirhams. '
-    'Half a kilo to pounds. 2 kanal to marla. Home loan.';
+    'Half a kilo to pounds. 2 kanal to marla. Home loan. '
+    '2.5 grams of gold. 22 karat gold 1 tola. 8 grams of silver.';
 
 /// Dimension id used for money, which has no [UnitDimension].
 const currencyDimension = 'currency';
@@ -73,6 +74,11 @@ const Map<String, Map<String, List<String>>> unitWords = {
     'lb': ['pound'],
     'st': ['stone'],
     'tola': ['tola'],
+    'ozt': ['troy ounce'],
+    'sovereign': ['sovereign', 'pavan'],
+    'carat': ['carat'],
+    'masha': ['masha'],
+    'ratti': ['ratti'],
   },
   'speed': {
     'kmh': ['kilometre per hour', 'kilometres per hour', 'kilometres an hour'],

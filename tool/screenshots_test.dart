@@ -36,7 +36,9 @@ void main() {
       final s = AppServices(
         store: MemoryStore(),
         registry: buildRegistry(),
-        clock: () => DateTime(2026, 12, 24, 10),
+        clock: () => DateTime(2026, 12, 25, 1),
+        fxFetcher: () async => throw Exception('offline'),
+        metalFetcher: (_) async => throw Exception('offline'),
       );
       s.settings.themeMode = mode;
       final key = GlobalKey();
@@ -98,6 +100,13 @@ void main() {
       phone,
       ThemeMode.light,
       ask: 'five feet ten inches to centimetres',
+    );
+    await shot(
+      'phone-gold-light',
+      phone,
+      ThemeMode.light,
+      module: 'metals',
+      inputs: {'weight': '2.783'},
     );
     await shot('phone-keypad-light', phone, ThemeMode.light, tab: 'Keypad');
     await shot(

@@ -4,6 +4,7 @@ import '../../app/navigation.dart';
 import '../../app/services.dart';
 import '../../core/converters/speech_grammar.dart';
 import '../../core/converters/spoken_conversion.dart';
+import '../../core/converters/spoken_metal.dart';
 import '../../core/converters/spoken_words.dart';
 import '../../core/math_engine/expression.dart';
 import '../../core/registry/calculator_module.dart';
@@ -33,8 +34,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   static const _example = 'Say something like “5 kilometres to miles”';
 
+  Listenable? _rates;
+  void _onRates() {
+    // Only an answer on screen depends on them.
+    if (_query.isNotEmpty) setState(() {});
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final s = AppScope.of(context);
+    _rates?.removeListener(_onRates);
+    _rates = Listenable.merge([s.metals, s.fx])..addListener(_onRates);
+  }
+
   @override
   void dispose() {
+    _rates?.removeListener(_onRates);
     _searchFocus.dispose();
     super.dispose();
   }
@@ -70,7 +86,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       } else {
         // The phone's best guess is not always the one that makes sense.
         _query = heard.guesses.firstWhere(
-          (g) => parser.parse(g) != null,
+          (g) => parser.parse(g) != null || parseSpokenMetal(g) != null,
           orElse: () => heard.guesses.first,
         );
       }
@@ -102,7 +118,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final asked = searching
         ? SpokenConversionParser(s.units, s.fx.codes).parse(_query)
         : null;
-    final answer = asked == null ? null : ConversionAnswer.of(asked, s, f);
+    // A bare jeweller's weight, "2.783 grams", also shows its gold value.
+    var metal = searching ? parseSpokenMetal(_query) : null;
+    if (metal == null && asked != null) {
+      final bare = parseSpokenMetal('$_query gold');
+      if (bare != null &&
+          const {'g', 'tola', 'sovereign'}.contains(bare.unit)) {
+        metal = bare;
+      }
+    }
+    final answers = [
+      if (metal != null) ConversionAnswer.metal(metal, s, f),
+      if (asked != null) ConversionAnswer.of(asked, s, f),
+    ];
+    final answer = answers.firstOrNull;
     // The search box answers sums too: "1200*18%" shows its result.
     final sum =
         searching &&
@@ -192,11 +221,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
           if (searching) ...[
-            if (answer != null)
+            for (final a in answers)
               _pad(
                 Padding(
                   padding: const EdgeInsets.only(top: Space.l),
-                  child: ConversionCard(answer),
+                  child: ConversionCard(a),
                 ),
               ),
             if (sum != null)

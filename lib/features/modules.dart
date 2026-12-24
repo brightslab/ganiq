@@ -9,6 +9,7 @@ import 'converters/converter_modules.dart';
 import 'everyday/everyday_modules.dart';
 import 'investments/investment_modules.dart';
 import 'loans/loan_modules.dart';
+import 'metals/metals_screen.dart';
 import 'standard/standard_screen.dart';
 
 CalculatorRegistry buildRegistry() => CalculatorRegistry([
@@ -30,6 +31,7 @@ CalculatorRegistry buildRegistry() => CalculatorRegistry([
     keywords: const ['sin', 'cos', 'tan', 'log', 'exponent', 'factorial'],
     screen: (l) => StandardScreen(launch: l, scientific: true),
   ),
+  metalsModule,
   ...everydayModules,
   ...converterModules,
   ...investmentModules,

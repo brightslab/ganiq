@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/services.dart';
-import '../../core/format/number_formatter.dart';
 import '../../core/math_engine/dec.dart';
 import '../../core/registry/calculator_module.dart';
 import '../../data/repositories/fx_repository.dart';
@@ -11,6 +10,7 @@ import '../../design/tokens.dart';
 import '../../design/widgets/controls.dart';
 import '../../design/widgets/slab.dart';
 import '../shared/input_fields.dart';
+import '../shared/rate_badge.dart';
 import '../shared/screen_frame.dart';
 import 'unit_screen.dart';
 
@@ -126,6 +126,7 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
                 )
               : null;
           String money(Dec v, String code) => f.money(v, symbol: code);
+          final manual = {_from, _to}.where(fx.hasManualRate).join(' and ');
           final names = {
             for (final c in fx.codes)
               c: currencyNames[c] == null ? c : '$c · ${currencyNames[c]}',
@@ -169,7 +170,15 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
                 ),
               ),
               const SizedBox(height: Space.m),
-              _RateBadge(fx: fx, codes: {_from, _to}, onRefresh: _refresh),
+              RateBadge(
+                asOf: fx.snapshot.asOf,
+                bundled: fx.snapshot.source == FxSource.bundled,
+                stale: fx.isStale,
+                refreshing: fx.refreshing,
+                error: fx.error,
+                note: manual.isEmpty ? null : 'Using your own rate for $manual',
+                onRefresh: _refresh,
+              ),
               const SizedBox(height: Space.m),
               Slab(
                 child: Column(
@@ -379,73 +388,6 @@ class _Labelled extends StatelessWidget {
 }
 
 /// Says how old the rates are and where they came from.
-class _RateBadge extends StatelessWidget {
-  const _RateBadge({
-    required this.fx,
-    required this.codes,
-    required this.onRefresh,
-  });
-  final FxRepository fx;
-  final Set<String> codes;
-  final VoidCallback onRefresh;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = OmniColors.of(context);
-    final t = Theme.of(context).textTheme;
-    final manual = codes.where(fx.hasManualRate).join(' and ');
-    final when = formatDateTime(fx.snapshot.asOf.toLocal());
-    final source = switch (fx.snapshot.source) {
-      FxSource.online => 'Rates from $when',
-      FxSource.bundled => 'Built-in rates from $when',
-    };
-    return Well(
-      child: Row(
-        children: [
-          Icon(
-            fx.error != null
-                ? Icons.cloud_off_rounded
-                : fx.isStale
-                ? Icons.history_rounded
-                : Icons.cloud_done_rounded,
-            size: 22,
-            color: fx.error != null ? c.danger : c.inkMuted,
-          ),
-          const SizedBox(width: Space.m),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(source, style: t.labelLarge),
-                if (manual.isNotEmpty)
-                  Text('Using your own rate for $manual', style: t.bodySmall),
-                if (fx.error != null)
-                  Text(fx.error!, style: t.bodySmall!.copyWith(color: c.danger))
-                else if (fx.isStale)
-                  Text('More than a day old', style: t.bodySmall),
-              ],
-            ),
-          ),
-          const SizedBox(width: Space.s),
-          fx.refreshing
-              ? const Padding(
-                  padding: EdgeInsets.all(Space.m),
-                  child: SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(strokeWidth: 3),
-                  ),
-                )
-              : SlabIconButton(
-                  icon: Icons.refresh_rounded,
-                  label: 'Update rates',
-                  onPressed: onRefresh,
-                ),
-        ],
-      ),
-    );
-  }
-}
-
 class _RateDialog extends StatefulWidget {
   const _RateDialog({required this.fx, required this.code});
   final FxRepository fx;

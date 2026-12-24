@@ -41,7 +41,8 @@ lib/
   data/
     storage/                   KeyValueStore: atomic JSON files
     platform/                  Data folder, share sheet and speech input
-    repositories/              Settings, history, favourites, units, FX rates
+    net/                       One small HTTPS download helper
+    repositories/              Settings, history, favourites, units, FX, metals
   design/
     tokens.dart                Colour, depth, spacing and motion tokens
     widgets/                   Slab, TactileButton, Tilt, ExtrudedIcon, charts…
@@ -85,6 +86,13 @@ Windows runs [Whisper](https://github.com/ggml-org/whisper.cpp) offline:
 
 A PC without AVX2, or a build without the model, uses the recogniser that comes
 with Windows, limited to the sentences in `speech_grammar.dart`.
+
+## How rates stay current
+
+`AppServices.updateRates` runs when the app opens or returns to the front. It
+asks a service only when its rates are due (currency daily, metals after six
+hours), and at most every 30 minutes if one cannot be reached. A failed or
+implausible reply never replaces the saved rates.
 
 ## Precision rules
 

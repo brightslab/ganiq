@@ -1,14 +1,14 @@
 # OmniCalc
 
 An offline-first, all-in-one calculator for Windows and Android, built from one
-Flutter codebase: 30 calculators, a 3D slab interface, exact decimal maths, and
+Flutter codebase: 31 calculators, a 3D slab interface, exact decimal maths, and
 no third-party runtime plugins.
 
 ![Dashboard](docs/screenshots/desktop-home-light.png)
 
 | Area | What is included |
 |---|---|
-| Everyday | Calculator with memory, scientific, percentage, discount, GST/VAT, tip and split, unit price, age, dates, BMI |
+| Everyday | Calculator with memory, scientific, gold and silver, percentage, discount, GST/VAT, tip and split, unit price, age, dates, BMI |
 | Converters | Currency, area and land, length, volume, weight, speed and pace, data size, temperature, clothes and shoes |
 | Investments | FD, RD, SIP with step-up, lumpsum, SWP, CAGR, XIRR |
 | Loans | Home, car, personal and education EMI, with schedules, part-payments and rate changes |

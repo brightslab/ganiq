@@ -247,6 +247,27 @@ final weightDimension = UnitDimension(
       editable: true,
       note: '11.6638038 g. Many jewellers round to 11.66 g or 10 g',
     ),
+    _u('ozt', 'Troy ounce', 'oz t', '0.0311034768', group: 'Jewellery'),
+    _u('sovereign', 'Sovereign (pavan)', 'pavan', '0.008', group: 'Jewellery'),
+    _u('carat', 'Carat (gems)', 'ct', '0.0002', group: 'Jewellery'),
+    _u(
+      'masha',
+      'Masha',
+      'masha',
+      '0.00097198365',
+      group: 'Jewellery',
+      editable: true,
+      note: '1/12 tola',
+    ),
+    _u(
+      'ratti',
+      'Ratti',
+      'ratti',
+      '0.00012149795625',
+      group: 'Jewellery',
+      editable: true,
+      note: '1/96 tola. Gem sellers often use 0.18 g',
+    ),
   ],
 );
 

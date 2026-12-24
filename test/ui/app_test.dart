@@ -8,6 +8,7 @@ import 'package:omnicalc/app/services.dart';
 import 'package:omnicalc/core/format/number_formatter.dart';
 import 'package:omnicalc/core/registry/calculator_module.dart';
 import 'package:omnicalc/data/platform/native_bridge.dart';
+import 'package:omnicalc/data/repositories/metal_repository.dart';
 import 'package:omnicalc/data/storage/key_value_store.dart';
 import 'package:omnicalc/design/tokens.dart';
 import 'package:omnicalc/features/modules.dart';
@@ -21,6 +22,7 @@ Future<AppServices> pump(
   ThemeMode mode = ThemeMode.light,
   double text = 1,
   NativeBridge native = const FakeSpeech(SpeechOutcome.heard([])),
+  MetalFetcher? metals,
 }) async {
   t.view
     ..physicalSize = size
@@ -33,6 +35,7 @@ Future<AppServices> pump(
     registry: buildRegistry(),
     clock: () => DateTime(2026, 12, 24, 10),
     fxFetcher: () async => throw Exception('offline'),
+    metalFetcher: metals ?? (_) async => throw Exception('offline'),
     native: native,
   );
   s.settings
@@ -227,6 +230,35 @@ void main() {
       }
     });
   }
+
+  testWidgets('a weight shows today’s gold value and follows new prices', (
+    t,
+  ) async {
+    var online = false;
+    final s = await pump(
+      t,
+      const Size(420, 900),
+      metals: (symbol) async => online
+          ? '{"symbol":"$symbol","currency":"USD",'
+                '"price":${symbol == 'XAU' ? 4000 : 45},'
+                '"updatedAt":"2026-12-26T05:00:00Z"}'
+          : throw Exception('offline'),
+    );
+    await t.enterText(find.byType(TextField), '2.783 grams');
+    await t.pumpAndSettle();
+    expect(find.text('2.783 g of 24K gold is about'), findsOneWidget);
+    expect(find.text('₹34,771.44'), findsOneWidget);
+    expect(find.text('Gram to Pound'), findsOneWidget);
+    await t.tap(find.text('₹34,771.44'));
+    await t.pumpAndSettle();
+    expect(find.text('24K gold value'), findsOneWidget);
+    expect(find.text('₹34,771.44'), findsOneWidget);
+    online = true;
+    await s.metals.refresh();
+    await t.pumpAndSettle();
+    expect(find.text('₹38,241.98'), findsOneWidget);
+    expect(find.text('for 2.783 g'), findsOneWidget);
+  });
 
   testWidgets('impossible conversions explain themselves', (t) async {
     await pump(t, const Size(420, 900));

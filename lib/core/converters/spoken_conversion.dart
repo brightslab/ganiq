@@ -32,7 +32,7 @@ class SpokenConversionParser {
   /// edits their units.
   SpokenConversionParser(this._units, Iterable<String> currencyCodes) {
     void add(String phrase, String dimension, String unit) {
-      final key = _tokens(phrase).join(' ');
+      final key = spokenTokens(phrase).join(' ');
       if (key.isEmpty) return;
       final refs = _phrases.putIfAbsent(key, () => []);
       final ref = (dimension: dimension, unit: unit);
@@ -86,7 +86,7 @@ class SpokenConversionParser {
   /// Null when [text] is not a complete conversion.
   SpokenConversion? parse(String text) {
     if (text.length > _maxLength) return null;
-    final all = _tokens(text);
+    final all = spokenTokens(text);
     if (all.isEmpty || all.length > _maxTokens) return null;
     final sentence = all.join(' ').replaceFirst(_trail, '');
 
@@ -197,49 +197,50 @@ class SpokenConversionParser {
     }
     return out;
   }
+}
 
-  static List<String> _tokens(String raw) {
-    var s = raw
-        .toLowerCase()
-        .replaceAll(RegExp('[’′]'), "'")
-        .replaceAll(RegExp('[“”″]'), '"')
-        .replaceAll('−', '-')
-        .replaceAll('²', '2')
-        .replaceAll('³', '3')
-        .replaceAll('½', ' 1/2')
-        .replaceAll('°', ' ')
-        .replaceAll("what's", 'whats')
-        .replaceAll(RegExp(r'(?<=\d),(?=\d)'), '')
-        // 5'10" is feet and inches.
-        .replaceAllMapped(
-          RegExp(
-            r"(\d+)\s*'\s*(\d+(?:\.\d+)?)\s*(?:''|"
-            '"'
-            r')?',
-          ),
-          (m) => '${m[1]} feet ${m[2]} inches',
-        )
-        .replaceAll(RegExp(r'[?!,;:]|\.(?!\d)'), ' ')
-        .replaceAll('=', ' = ')
-        .replaceAll(RegExp(r'(?<=[a-z0-9])-(?=[a-z])'), ' ')
-        .replaceAllMapped(RegExp(r'''(\d)([a-z"'])'''), (m) {
-          // Keeps m2 and ft3 whole, splits 5km.
-          return '${m[1]} ${m[2]}';
-        });
-    s = s.replaceAll(RegExp(r'\brs\.?\s*(?=\d)'), '₹');
-    // "$2 million" is said "2 million dollars".
-    s = s.replaceAllMapped(
-      RegExp(
-        r'([$₹€£¥])\s*(\d+(?:\.\d+)?(?:\s*(?:hundred|thousand|lakhs?|crores?|'
-        r'million|billion|k)\b)*)',
-      ),
-      (m) => '${m[2]} ${currencySymbols[m[1]]} ',
-    );
-    for (final e in currencySymbols.entries) {
-      s = s.replaceAll(e.key, ' ${e.value} ');
-    }
-    return s.split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
+/// Lower-case words and numbers, with symbols such as ₹ and ² spelled out.
+List<String> spokenTokens(String raw) {
+  var s = raw
+      .toLowerCase()
+      .replaceAll(RegExp('[’′]'), "'")
+      .replaceAll(RegExp('[“”″]'), '"')
+      .replaceAll('−', '-')
+      .replaceAll('²', '2')
+      .replaceAll('³', '3')
+      .replaceAll('½', ' 1/2')
+      .replaceAll('°', ' ')
+      .replaceAll("what's", 'whats')
+      .replaceAll(RegExp(r'(?<=\d),(?=\d)'), '')
+      // 5'10" is feet and inches.
+      .replaceAllMapped(
+        RegExp(
+          r"(\d+)\s*'\s*(\d+(?:\.\d+)?)\s*(?:''|"
+          '"'
+          r')?',
+        ),
+        (m) => '${m[1]} feet ${m[2]} inches',
+      )
+      .replaceAll(RegExp(r'[?!,;:]|\.(?!\d)'), ' ')
+      .replaceAll('=', ' = ')
+      .replaceAll(RegExp(r'(?<=[a-z0-9])-(?=[a-z])'), ' ')
+      .replaceAllMapped(RegExp(r'''(\d)([a-z"'])'''), (m) {
+        // Keeps m2 and ft3 whole, splits 5km.
+        return '${m[1]} ${m[2]}';
+      });
+  s = s.replaceAll(RegExp(r'\brs\.?\s*(?=\d)'), '₹');
+  // "$2 million" is said "2 million dollars".
+  s = s.replaceAllMapped(
+    RegExp(
+      r'([$₹€£¥])\s*(\d+(?:\.\d+)?(?:\s*(?:hundred|thousand|lakhs?|crores?|'
+      r'million|billion|k)\b)*)',
+    ),
+    (m) => '${m[2]} ${currencySymbols[m[1]]} ',
+  );
+  for (final e in currencySymbols.entries) {
+    s = s.replaceAll(e.key, ' ${e.value} ');
   }
+  return s.split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
 }
 
 const Map<String, int> smallNumbers = {

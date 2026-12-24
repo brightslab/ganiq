@@ -1,11 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
 import '../../core/math_engine/dec.dart';
+import '../net/http_text.dart';
 import '../storage/key_value_store.dart';
 
 enum FxSource { bundled, online }
@@ -30,7 +29,6 @@ class FxRepository extends ChangeNotifier {
   static const _ratesKey = 'fx_rates';
   static const _manualKey = 'fx_manual';
   static final Uri endpoint = Uri.https('open.er-api.com', '/v6/latest/USD');
-  static const int _maxBytes = 256 * 1024;
 
   final KeyValueStore _store;
   final FxFetcher _fetch;
@@ -50,6 +48,9 @@ class FxRepository extends ChangeNotifier {
 
   /// Daily source, so rates are current for a day and a little slack.
   bool get isStale => age > const Duration(hours: 36);
+
+  /// The source publishes once a day, so ask again once a day has passed.
+  bool get isDue => age > const Duration(hours: 24, minutes: 15);
   bool hasManualRate(String code) => _manual.containsKey(code);
 
   List<String> get codes =>
@@ -153,28 +154,7 @@ class FxRepository extends ChangeNotifier {
     return required.every(m.containsKey) && m['USD'] == Dec.one ? m : null;
   }
 
-  static Future<String> _download() async {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
-    try {
-      return await () async {
-        final request = await client.getUrl(endpoint);
-        final response = await request.close();
-        if (response.statusCode != 200) {
-          throw HttpException('HTTP ${response.statusCode}');
-        }
-        final bytes = BytesBuilder(copy: false);
-        await for (final chunk in response) {
-          bytes.add(chunk);
-          if (bytes.length > _maxBytes) {
-            throw const HttpException('Reply too large');
-          }
-        }
-        return utf8.decode(bytes.takeBytes());
-      }().timeout(const Duration(seconds: 15));
-    } finally {
-      client.close(force: true);
-    }
-  }
+  static Future<String> _download() => httpGetText(endpoint);
 }
 
 /// Real rates shipped with the app, used until the first download.

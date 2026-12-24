@@ -16,8 +16,11 @@ import 'screen_frame.dart';
 
 /// The one screen behind every schema-driven calculator.
 class FormScreen extends StatefulWidget {
-  const FormScreen({super.key, required this.launch});
+  const FormScreen({super.key, required this.launch, this.banner});
   final ModuleLaunch launch;
+
+  /// Shown under the headline, for example how fresh a rate is.
+  final Widget? banner;
 
   @override
   State<FormScreen> createState() => _FormScreenState();
@@ -40,6 +43,17 @@ class _FormScreenState extends State<FormScreen> {
     _values = saved == null
         ? InputValues.initial(module.inputs!, today)
         : InputValues.fromJson(module.inputs!, saved, today);
+    _run = module.run(_values);
+    _showDetails();
+  }
+
+  /// A module built from live rates is replaced when they change. The user's
+  /// inputs stay; only the result is worked out again.
+  @override
+  void didUpdateWidget(FormScreen old) {
+    super.didUpdateWidget(old);
+    if (identical(old.launch.module, module)) return;
+    _fields.clear();
     _run = module.run(_values);
     _showDetails();
   }
@@ -184,7 +198,16 @@ class _FormScreenState extends State<FormScreen> {
         builder: (context, box) {
           if (box.maxWidth < Breakpoints.split) {
             return PageBody(
-              children: [headline, gap, form, gap, actions, gap, details],
+              children: [
+                headline,
+                gap,
+                if (widget.banner != null) ...[widget.banner!, gap],
+                form,
+                gap,
+                actions,
+                gap,
+                details,
+              ],
             );
           }
           return Align(
@@ -198,7 +221,14 @@ class _FormScreenState extends State<FormScreen> {
                   Expanded(
                     flex: 6,
                     child: PageBody(
-                      children: [headline, gap, actions, gap, details],
+                      children: [
+                        headline,
+                        gap,
+                        if (widget.banner != null) ...[widget.banner!, gap],
+                        actions,
+                        gap,
+                        details,
+                      ],
                     ),
                   ),
                 ],

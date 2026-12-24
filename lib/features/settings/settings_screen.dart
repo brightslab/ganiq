@@ -125,8 +125,8 @@ class SettingsScreen extends StatelessWidget {
                       (s, v) => s.keepHistory = v,
                     ),
                     toggle(
-                      'Update exchange rates automatically',
-                      'When you open Currency and rates are over a day old. '
+                      'Update rates every day',
+                      'Currency, gold and silver, when you open the app. '
                           'Nothing about you is sent.',
                       settings.autoRefreshRates,
                       (s, v) => s.autoRefreshRates = v,

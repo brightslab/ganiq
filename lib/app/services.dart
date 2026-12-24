@@ -11,6 +11,7 @@ import '../data/platform/native_bridge.dart';
 import '../data/repositories/custom_unit_repository.dart';
 import '../data/repositories/fx_repository.dart';
 import '../data/repositories/history_repository.dart';
+import '../data/repositories/metal_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/storage/key_value_store.dart';
 
@@ -19,6 +20,7 @@ class AppServices {
     required KeyValueStore store,
     required this.registry,
     FxFetcher? fxFetcher,
+    MetalFetcher? metalFetcher,
     DateTime Function()? clock,
     this.native = const NativeBridge(),
   }) : units = buildUnitRegistry(),
@@ -26,6 +28,7 @@ class AppServices {
        history = HistoryRepository(store),
        favorites = FavoritesRepository(store),
        fx = FxRepository(store, fetcher: fxFetcher, clock: clock),
+       metals = MetalRepository(store, fetcher: metalFetcher, clock: clock),
        now = clock ?? DateTime.now {
     customUnits = CustomUnitRepository(store, units);
   }
@@ -36,6 +39,7 @@ class AppServices {
   final HistoryRepository history;
   final FavoritesRepository favorites;
   final FxRepository fx;
+  final MetalRepository metals;
   final NativeBridge native;
   final DateTime Function() now;
   late final CustomUnitRepository customUnits;
@@ -46,7 +50,24 @@ class AppServices {
     favorites.load(),
     customUnits.load(),
     fx.load(),
+    metals.load(),
   ]);
+
+  DateTime? _lastUpdate;
+
+  /// Brings every downloaded rate up to date. Called when the app opens or
+  /// returns to the front; it asks each service only when its rates are due,
+  /// and at most once every 30 minutes if a service cannot be reached.
+  Future<void> updateRates() async {
+    if (!settings.autoRefreshRates) return;
+    final last = _lastUpdate;
+    if (last != null && now().difference(last).inMinutes < 30) return;
+    _lastUpdate = now();
+    await Future.wait([
+      if (fx.isDue) fx.refresh(),
+      if (metals.isStale) metals.refresh(),
+    ]);
+  }
 
   DateTime get today {
     final n = now();

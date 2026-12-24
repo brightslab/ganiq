@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/registry/calculator_module.dart';
@@ -46,6 +48,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _tab = 0;
+  late final AppLifecycleListener _lifecycle;
   final Set<int> _visited = {0};
 
   static const _tabs = [
@@ -54,6 +57,23 @@ class _AppShellState extends State<AppShell> {
     (Icons.history_rounded, 'History', Candy.sun),
     (Icons.tune_rounded, 'Settings', Candy.rose),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    void update() {
+      if (mounted) unawaited(AppScope.of(context).updateRates());
+    }
+
+    _lifecycle = AppLifecycleListener(onResume: update);
+    WidgetsBinding.instance.addPostFrameCallback((_) => update());
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

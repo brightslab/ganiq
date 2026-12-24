@@ -1,9 +1,10 @@
-// Checks the real exchange-rate service. Needs internet, so it is not in test/.
+// Checks the real exchange-rate and metal price services. Needs internet, so it is not in test/.
 // Run: flutter test tool/live_fx_test.dart
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omnicalc/data/repositories/fx_repository.dart';
+import 'package:omnicalc/data/repositories/metal_repository.dart';
 import 'package:omnicalc/data/storage/key_value_store.dart';
 
 void main() {
@@ -15,5 +16,17 @@ void main() {
     expect(fx.codes.length, greaterThan(100));
     // ignore: avoid_print
     print('${fx.codes.length} currencies as of ${fx.snapshot.asOf}');
+  });
+
+  test('downloads live gold and silver prices', () async {
+    HttpOverrides.global = null;
+    final m = MetalRepository(MemoryStore());
+    expect(await m.refresh(), isTrue, reason: m.error);
+    expect(m.isStale, isFalse);
+    // ignore: avoid_print
+    print(
+      'gold ${m.snapshot.gold}, silver ${m.snapshot.silver} '
+      'as of ${m.snapshot.asOf}',
+    );
   });
 }

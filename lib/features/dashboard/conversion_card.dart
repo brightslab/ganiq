@@ -3,12 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/navigation.dart';
 import '../../app/services.dart';
 import '../../core/converters/spoken_conversion.dart';
+import '../../core/converters/spoken_metal.dart';
 import '../../core/converters/spoken_words.dart';
 import '../../core/format/number_formatter.dart';
 import '../../core/math_engine/dec.dart';
+import '../../core/math_engine/metals.dart';
 import '../../data/repositories/fx_repository.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/slab.dart';
+import '../metals/metals_screen.dart';
 
 /// A worked-out conversion, ready to show. The full names are always shown,
 /// so a misheard unit or the wrong kind of dollar is easy to spot.
@@ -17,8 +20,41 @@ class ConversionAnswer {
     required this.question,
     required this.answer,
     required this.detail,
-    required this.request,
+    required this.moduleId,
+    required this.restored,
   });
+
+  /// Today's value of an amount of gold or silver.
+  factory ConversionAnswer.metal(
+    SpokenMetal q,
+    AppServices s,
+    NumberFormatter f,
+  ) {
+    final gold = q.metal == Metal.gold;
+    final pricing = MetalPricing(s);
+    final rate =
+        (pricing.pureGram(q.metal, pricing.defaultDuty.dec) *
+                (gold ? goldPurity : silverPurity)[q.purity]!)
+            .money;
+    final value = (q.weight * metalUnitGrams[q.unit]! * rate).money;
+    final name = gold ? '${q.purity}K gold' : '${q.purity} silver';
+    const units = {'ozt': 'troy oz'};
+    return ConversionAnswer._(
+      question:
+          '${f.number(q.weight)} ${units[q.unit] ?? q.unit} of $name is about',
+      answer: f.money(value),
+      detail:
+          '${f.money(rate)} a gram. '
+          'Rates from ${formatDateTime(s.metals.snapshot.asOf.toLocal())}',
+      moduleId: 'metals',
+      restored: {
+        'metal': q.metal.name,
+        'weight': '${q.weight}',
+        'unit': q.unit,
+        gold ? 'karat' : 'fineness': q.purity,
+      },
+    );
+  }
 
   factory ConversionAnswer.of(
     SpokenConversion q,
@@ -64,28 +100,22 @@ class ConversionAnswer {
       question: question,
       answer: answer,
       detail: detail,
-      request: q,
+      moduleId: q.dimension,
+      restored: {'amount': '${q.amount}', 'from': q.from, 'to': q.to},
     );
   }
 
   final String question;
   final String answer;
   final String detail;
-  final SpokenConversion request;
+  final String moduleId;
+  final Map<String, Object?> restored;
 
-  /// Opens the full converter with the same amount and units.
+  /// Opens the full calculator with the same amount and units.
   void open(BuildContext context) {
-    final module = AppScope.of(context).registry.find(request.dimension);
+    final module = AppScope.of(context).registry.find(moduleId);
     if (module == null) return;
-    openModule(
-      context,
-      module,
-      restored: {
-        'amount': '${request.amount}',
-        'from': request.from,
-        'to': request.to,
-      },
-    );
+    openModule(context, module, restored: restored);
   }
 }
 
@@ -106,7 +136,7 @@ class ConversionCard extends StatelessWidget {
         padding: const EdgeInsets.all(Space.l),
         semanticLabel:
             '${data.question} ${data.answer}. ${data.detail}. '
-            'Open the converter',
+            'Open the calculator',
         onPressed: () => data.open(context),
         child: SizedBox(
           width: double.infinity,

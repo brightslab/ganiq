@@ -10,7 +10,7 @@ the GitHub workflow are written but have not been run either.
 | Check | Result |
 |---|---|
 | Static analysis | 0 issues |
-| Automated tests | 191 of 191 pass |
+| Automated tests | 216 of 216 pass |
 | Windows release app | Built, started, closed cleanly |
 | Android APK | Built; signature and 16 KB alignment verified |
 | Speech on Windows | Whisper tested on synthetic voices; **real voices not measured** |
@@ -41,6 +41,10 @@ published spreadsheet example.
 | SWP, runs out | 1,00,000 less 10,000 a month at 8% | Month 11 |
 | Lumpsum, then 6% inflation | 1,00,000 at 12%, 10 years | 3,10,584.82; 1,73,428.94 today |
 | XIRR | Spreadsheet documentation example | 37.33625335% (published 37.3362535%) |
+| Gold, 24K | 2.783 g at $3,636.99 an ounce, 92.913407 INR, 15% duty | 34,771.44 |
+
+Against the Indian bullion association's published rates, the gold estimate was
+0.4% lower and silver 0.9% lower on 24 December 2026.
 
 Also checked:
 
@@ -69,7 +73,7 @@ Frame times from a profile build (`tool/perf_main.dart`). The budget is 16.7 ms.
 This is a fast PC. Expect a mid-range phone to be several times slower, so measure
 there before promising 60 fps.
 
-- **Layout:** all 30 calculators and all four tabs were opened at 320×568,
+- **Layout:** all 31 calculators and all four tabs were opened at 320×568,
   390×844 with 160% text, and 1280×800. None overflowed.
 - **Contrast:** all text is at least 4.5:1 on every surface in both themes.
 - **Accessibility:** dashboard targets are labelled and at least 48 px. Buttons work
@@ -101,9 +105,10 @@ from plain noise.
 - **Offline:** everything works without a connection. Currency falls back to the
   last download, then to rates built in on 24 December 2026, and always shows the
   date. Your own rates override both.
-- **Network:** one HTTPS request to `open.er-api.com`, only from the Currency
-  screen, and it can be turned off. It sends no input or identifier; like any web
-  request, it reveals the device's IP address. Replies are size-limited and
+- **Network:** HTTPS requests to `open.er-api.com` for currency and
+  `api.gold-api.com` for metals, when the app opens and rates are due. They can be
+  turned off in Settings. They send no input or identifier; like any web request,
+  they reveal the device's IP address. Replies are size-limited and
   checked, and a bad reply never replaces good rates.
 - **Speech:** the microphone opens only after a tap on its button. On Windows,
   recognition is offline and no audio is saved. On Android, the phone's speech
@@ -122,6 +127,9 @@ from plain noise.
 
 **Assumptions to know about**
 
+- Gold and silver are estimates: world price, exchange rate and 15% import duty.
+  Enter your jeweller's rate for an exact value. If the duty changes, edit it on
+  the screen until the app is updated.
 - SIP uses one twelfth of the yearly return each month, invested at the start of
   the month. Some calculators use the slightly lower effective monthly rate.
 - RD starts on monthly compounding, as you asked. Most Indian banks use quarterly;

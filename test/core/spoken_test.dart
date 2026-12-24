@@ -112,6 +112,18 @@ void main() {
       ('16 GB to MB', '16 gb > mb'),
       ('100 try to usd', '100 TRY > USD'),
       ('5 km', '5 km > mi'),
+      // As Whisper writes them.
+      ('5 feet 10 inches 2 centimetres.', '70 in > cm'),
+      ('10 inches 2 centimetres', '10 in > cm'),
+      ('5 miles two kilometres', '5 mi > km'),
+      ('5 feet 2 inches', '62 in > mi'),
+      ('5 feet 2 inches to cm', '62 in > cm'),
+      ('2-and-a-half acres to square feet.', '2.5 acre > sqft'),
+      ('10-inch to cm', '10 in > cm'),
+      ('Convert 3 Biga to acres, please.', '3 bigha_up > acre'),
+      (r'$1,500.50 to rupees', '1500.5 USD > INR'),
+      ('2 canal to acres.', '2 kanal > acre'),
+      ('Thank you.', null),
       ('100 dollars', '100 USD > INR'),
       // Not conversions; the search box must stay a search box.
       ('home loan', null),

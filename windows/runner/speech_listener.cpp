@@ -12,12 +12,14 @@
 #include <sstream>
 #include <thread>
 
+#include "whisper_listener.h"
+
 using winrt::Windows::Foundation::AsyncStatus;
 using winrt::Windows::Globalization::Language;
 using namespace winrt::Windows::Media::SpeechRecognition;
 
 struct SpeechListener::Session {
-  std::atomic<bool> stop{false};
+  std::atomic<int> stops{0};
 };
 
 namespace {
@@ -60,7 +62,7 @@ std::wstring PrepareGrammar(const std::string& path, const Language& language) {
 }
 
 SpeechReply Listen(const std::string& grammar_path,
-                   const std::atomic<bool>& stop) {
+                   const std::atomic<int>& stop) {
   const Language language = PickLanguage();
   if (!language) return {"", "unavailable"};
   const std::wstring grammar = PrepareGrammar(grammar_path, language);
@@ -126,16 +128,22 @@ SpeechListener::SpeechListener() = default;
 SpeechListener::~SpeechListener() { Stop(); }
 
 bool SpeechListener::Start(HWND window, UINT message,
-                           const std::string& grammar_path) {
+                           const std::string& grammar_path,
+                           const std::string& hint) {
   if (session_) return false;
   session_ = std::make_shared<Session>();
   // Detached so that closing the window never waits for the recogniser. The
   // thread owns everything it touches.
-  std::thread([session = session_, window, message, grammar_path] {
+  std::thread([session = session_, window, message, grammar_path, hint] {
     auto reply = std::make_unique<SpeechReply>();
     winrt::init_apartment();
     try {
-      *reply = Listen(grammar_path, session->stop);
+      *reply = WhisperAvailable()
+                   ? ListenWithWhisper(hint, session->stops,
+                                       [window, message] {
+                                         ::PostMessage(window, message, 0, 0);
+                                       })
+                   : Listen(grammar_path, session->stops);
     } catch (const winrt::hresult_error& e) {
       reply->error = e.code() == E_ACCESSDENIED ? "no_permission"
                                                 : "unavailable";
@@ -152,7 +160,7 @@ bool SpeechListener::Start(HWND window, UINT message,
 }
 
 void SpeechListener::Stop() {
-  if (session_) session_->stop = true;
+  if (session_) session_->stops++;
 }
 
 void SpeechListener::Finish() { session_.reset(); }

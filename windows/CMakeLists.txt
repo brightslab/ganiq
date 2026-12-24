@@ -107,6 +107,11 @@ set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION "${INSTALL_BUNDLE_LIB_DIR}")
 set(CMAKE_INSTALL_SYSTEM_RUNTIME_COMPONENT Runtime)
 include(InstallRequiredSystemLibraries)
 
+# Offline speech recognition.
+set(SPEECH_LIB_DIR "${INSTALL_BUNDLE_LIB_DIR}")
+set(SPEECH_DATA_DIR "${INSTALL_BUNDLE_DATA_DIR}/speech")
+add_subdirectory("speech")
+
 # Install the AOT library on non-Debug builds only.
 install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release

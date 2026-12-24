@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:omnicalc/core/converters/catalog.dart';
 import 'package:omnicalc/core/converters/speech_grammar.dart';
+import 'package:omnicalc/core/converters/spoken_words.dart';
 import 'package:omnicalc/data/platform/native_bridge.dart';
 import 'package:omnicalc/data/repositories/fx_repository.dart';
 
@@ -18,6 +19,7 @@ Future<void> main() async {
     if (stopAfter != null) Future.delayed(stopAfter, native.stopListening);
     final r = await native.listen(
       prompt: '',
+      hint: speechHint,
       grammar: () =>
           buildSpeechGrammar(buildUnitRegistry(), bundledRates.rates.keys),
     );

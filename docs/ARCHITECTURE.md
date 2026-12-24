@@ -73,8 +73,18 @@ from the shared code, so a module contains only its schema and formula.
 3. `SpokenConversionParser` reads it, and `ConversionCard` shows the answer.
 
 Android opens the phone's own speech prompt, so OmniCalc needs no microphone
-permission. Windows uses its offline recogniser with a grammar built from
-`spoken_words.dart`, in `windows/runner/speech_listener.cpp`.
+permission.
+
+Windows runs [Whisper](https://github.com/ggml-org/whisper.cpp) offline:
+
+- `windows/speech/speech_gate.cpp` finds the sentence in the live sound.
+- `windows/speech/whisper_api.cpp` reads it twice, with and without a hint of
+  likely words. If the plain reading is only a scrap, nobody spoke. Without this
+  check, Whisper turns noise into a confident sentence taken from the hint.
+- `windows/runner/whisper_listener.cpp` records and loads the library.
+
+A PC without AVX2, or a build without the model, uses the recogniser that comes
+with Windows, limited to the sentences in `speech_grammar.dart`.
 
 ## Precision rules
 

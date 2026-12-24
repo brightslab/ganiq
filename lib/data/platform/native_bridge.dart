@@ -6,7 +6,13 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 /// Why listening gave no text.
-enum SpeechProblem { cancelled, notHeard, noPermission, unavailable }
+enum SpeechProblem {
+  cancelled,
+  notHeard,
+  noPermission,
+  noMicrophone,
+  unavailable,
+}
 
 /// What was heard, best guess first, or why nothing was.
 class SpeechOutcome {
@@ -51,14 +57,21 @@ class NativeBridge {
 
   bool get hasSpeech => Platform.isAndroid || Platform.isWindows;
 
-  /// Listens for one sentence. Android shows its own speech prompt; Windows
-  /// recognises offline, and only sentences that fit [grammar].
+  /// Listens for one sentence. Android shows its own speech prompt. Windows
+  /// reads it offline with Whisper, using [hint] for likely words; without
+  /// Whisper it uses its own recogniser and only sentences that fit [grammar].
+  /// [onRecorded] runs when recording has ended and reading takes a moment.
   Future<SpeechOutcome> listen({
     required String prompt,
+    required String hint,
     required String Function() grammar,
+    void Function()? onRecorded,
   }) async {
     try {
-      final args = <String, String>{'prompt': prompt};
+      final args = <String, String>{'prompt': prompt, 'hint': hint};
+      _channel.setMethodCallHandler((call) async {
+        if (call.method == 'speechRecorded') onRecorded?.call();
+      });
       if (Platform.isWindows) {
         final dir = await (await dataDirectory()).create(recursive: true);
         final file = File('${dir.path}\\speech.grxml');
@@ -74,6 +87,7 @@ class NativeBridge {
         'cancelled' => SpeechProblem.cancelled,
         'not_heard' => SpeechProblem.notHeard,
         'no_permission' => SpeechProblem.noPermission,
+        'no_microphone' => SpeechProblem.noMicrophone,
         _ => SpeechProblem.unavailable,
       });
     } on MissingPluginException {
@@ -83,7 +97,7 @@ class NativeBridge {
     }
   }
 
-  /// Ends [listen] early; it then reports [SpeechProblem.cancelled].
+  /// Ends [listen] early. With Whisper, words already said are still read.
   Future<void> stopListening() async {
     try {
       await _channel.invokeMethod<void>('stopListening');

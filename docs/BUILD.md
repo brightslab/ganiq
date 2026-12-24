@@ -17,6 +17,15 @@ Add Flutter to your PATH once, then open a new terminal:
 
 ## Windows .exe
 
+Download the speech recognition files once, about 200 MB. They go in
+`C:\dev\whisper`, not in this repository:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tool\get_whisper.ps1
+```
+
+Without them the app still builds, with the less accurate Windows recogniser.
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File tool\build_local.ps1 -Target windows
 ```

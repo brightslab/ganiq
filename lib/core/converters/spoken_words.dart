@@ -2,6 +2,13 @@
 /// Windows speech grammar both read these lists.
 library;
 
+/// Shows Whisper the style and the rarer words to expect.
+const speechHint =
+    'Unit and currency conversions. 5 kilometres to miles. 2 lakh rupees to '
+    'dollars. 10 tola to grams. 1 bigha to acres. 3 guntha to square feet. '
+    '5 feet 10 inches to centimetres. 1 crore rupees to dirhams. '
+    'Half a kilo to pounds. 2 kanal to marla. Home loan.';
+
 /// Dimension id used for money, which has no [UnitDimension].
 const currencyDimension = 'currency';
 
@@ -112,6 +119,11 @@ const Map<String, Map<String, List<String>>> unitShortForms = {
     'sqin': ['sqin', 'sq in', 'sq inch', 'in2'],
     'sqkm': ['sqkm', 'sq km', 'km2'],
     'sqmi': ['sqmi', 'sq mi', 'sq mile', 'mi2'],
+    'bigha_up': ['biga', 'beegha', 'beega', 'bhiga'],
+    'guntha': ['gunda', 'guntas'],
+    'katha_wb': ['kattha', 'cottah'],
+    'marla': ['marlah'],
+    'kanal': ['canal'],
   },
   'volume': {
     'm3': ['cu m', 'm3'],
@@ -126,6 +138,7 @@ const Map<String, Map<String, List<String>>> unitShortForms = {
     'g': ['gm', 'gms'],
     'kg': ['kgs'],
     'lb': ['lbs'],
+    'tola': ['tolla', 'thola', 'tolah'],
   },
   'speed': {
     'kmh': ['kmph', 'kph', 'km per hour', 'km an hour'],

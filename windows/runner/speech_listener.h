@@ -12,18 +12,22 @@ struct SpeechReply {
   std::string error;
 };
 
-// Recognises one sentence with Windows' offline recogniser. The work runs on
-// its own thread, and the reply is posted to |window| as |message| with an
-// owned SpeechReply* in LPARAM.
+// Recognises one sentence offline: with Whisper when it is installed beside the
+// app, else with the recogniser that comes with Windows. The work runs on its
+// own thread and posts to |window|: |message| with an owned SpeechReply* in
+// LPARAM at the end, and with a null LPARAM when recording stops and Whisper
+// starts reading.
 class SpeechListener {
  public:
   SpeechListener();
   ~SpeechListener();
 
   // False when a session is already running.
-  bool Start(HWND window, UINT message, const std::string& grammar_path);
+  bool Start(HWND window, UINT message, const std::string& grammar_path,
+             const std::string& hint);
 
-  // Ends the session early; it then replies "cancelled".
+  // Ends recording. Speech so far is still read; otherwise, or on a second
+  // call, the reply is "cancelled".
   void Stop();
 
   // Call after a reply arrives, to allow the next session.

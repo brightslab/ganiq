@@ -4,6 +4,7 @@ import '../../app/navigation.dart';
 import '../../app/services.dart';
 import '../../core/converters/speech_grammar.dart';
 import '../../core/converters/spoken_conversion.dart';
+import '../../core/converters/spoken_words.dart';
 import '../../core/math_engine/expression.dart';
 import '../../core/registry/calculator_module.dart';
 import '../../data/platform/native_bridge.dart';
@@ -23,6 +24,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String _query = '';
   final FocusNode _searchFocus = FocusNode();
   bool _listening = false;
+
+  /// Recording has ended and the words are being worked out.
+  bool _reading = false;
 
   /// Shown under the search box when listening gave no answer.
   String? _speechNote;
@@ -46,10 +50,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _searchFocus.unfocus();
     setState(() {
       _listening = true;
+      _reading = false;
       _speechNote = null;
     });
     final heard = await s.native.listen(
       prompt: _example,
+      hint: speechHint,
+      onRecorded: () {
+        if (mounted) setState(() => _reading = true);
+      },
       grammar: () => buildSpeechGrammar(s.units, s.fx.codes),
     );
     if (!mounted) return;
@@ -74,6 +83,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     SpeechProblem.noPermission =>
       'Windows is blocking the microphone. In Windows Settings, open '
           'Privacy & security, then Microphone, and allow desktop apps.',
+    SpeechProblem.noMicrophone =>
+      'No microphone is working. Check the input device in Windows '
+          'Settings, under System, then Sound.',
     SpeechProblem.unavailable =>
       'Speech isn’t available on this device. You can type the same words '
           'here instead.',
@@ -167,7 +179,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: Semantics(
                       liveRegion: true,
                       child: Text(
-                        _listening ? 'Listening… $_example.' : _speechNote!,
+                        _reading && _listening
+                            ? 'Working out what you said…'
+                            : _listening
+                            ? 'Listening… $_example.'
+                            : _speechNote!,
                         style: t.bodyLarge,
                       ),
                     ),

@@ -3,13 +3,14 @@
 #include <flutter/standard_method_codec.h>
 
 #include <optional>
+#include <sstream>
 #include <string>
 #include <utility>
 
 #include "flutter/generated_plugin_registrant.h"
 
 namespace {
-// Carries a SpeechReply* back from the listening thread.
+// From the listening thread: a SpeechReply*, or null when recording ends.
 constexpr UINT kSpeechReplyMessage = WM_APP + 1;
 }  // namespace
 
@@ -65,13 +66,17 @@ void FlutterWindow::SetUpChannel() {
     }
     const auto* args = std::get_if<flutter::EncodableMap>(call.arguments());
     const std::string* grammar = nullptr;
+    const std::string* hint = nullptr;
     if (args) {
       const auto it = args->find(flutter::EncodableValue("grammar"));
       if (it != args->end()) grammar = std::get_if<std::string>(&it->second);
+      const auto h = args->find(flutter::EncodableValue("hint"));
+      if (h != args->end()) hint = std::get_if<std::string>(&h->second);
     }
     if (!grammar) {
       result->Error("unavailable", "Missing grammar");
-    } else if (!speech_.Start(GetHandle(), kSpeechReplyMessage, *grammar)) {
+    } else if (!speech_.Start(GetHandle(), kSpeechReplyMessage, *grammar,
+                              hint ? *hint : std::string())) {
       result->Error("cancelled", "Already listening");
     } else {
       listening_ = std::move(result);
@@ -84,8 +89,13 @@ void FlutterWindow::OnSpeechReply(std::unique_ptr<SpeechReply> reply) {
   if (!listening_) return;
   const auto result = std::move(listening_);
   if (reply->error.empty()) {
-    result->Success(flutter::EncodableValue(
-        flutter::EncodableList{flutter::EncodableValue(reply->text)}));
+    // One guess per line, best first.
+    flutter::EncodableList guesses;
+    std::istringstream lines(reply->text);
+    for (std::string line; std::getline(lines, line);) {
+      guesses.emplace_back(line);
+    }
+    result->Success(flutter::EncodableValue(guesses));
   } else {
     result->Error(reply->error);
   }
@@ -107,6 +117,10 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
   if (message == kSpeechReplyMessage) {
+    if (lparam == 0) {
+      if (channel_) channel_->InvokeMethod("speechRecorded", nullptr);
+      return 0;
+    }
     OnSpeechReply(std::unique_ptr<SpeechReply>(
         reinterpret_cast<SpeechReply*>(lparam)));
     return 0;

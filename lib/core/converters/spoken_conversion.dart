@@ -69,6 +69,8 @@ class SpokenConversionParser {
   static const _maxLength = 160;
   static const _maxTokens = 24;
   static const _connectors = {'to', 'in', 'into', 'as', '=', 'equals'};
+  static const _soundsLikeTo = {'2', 'two', 'too'};
+  static final _trail = RegExp(r'( please| thanks| thank you| for me| now)+$');
   static final _lead = RegExp(
     r'^(please |hey |ok |can you |could you |tell me |convert |change |'
     r'what is |what are |whats |how much is |how much are |how much |calculate )+',
@@ -86,7 +88,7 @@ class SpokenConversionParser {
     if (text.length > _maxLength) return null;
     final all = _tokens(text);
     if (all.isEmpty || all.length > _maxTokens) return null;
-    final sentence = all.join(' ');
+    final sentence = all.join(' ').replaceFirst(_trail, '');
 
     final asked = _reverse.firstMatch(sentence);
     if (asked != null) {
@@ -109,7 +111,18 @@ class SpokenConversionParser {
 
     // "5 km" alone: show the usual partner unit.
     final q = _quantities(words).firstOrNull;
-    if (q == null) return null;
+    if (q == null) {
+      // "To" is often heard as "2": "10 inches 2 centimetres".
+      for (var i = words.length - 2; i > 0; i--) {
+        if (!_soundsLikeTo.contains(words[i])) continue;
+        final r = _match(
+          _quantities(words.sublist(0, i)),
+          _phrases[words.sublist(i + 1).join(' ')] ?? const [],
+        );
+        if (r != null) return r;
+      }
+      return null;
+    }
     return SpokenConversion(
       dimension: q.unit.dimension,
       amount: q.amount,
@@ -168,7 +181,12 @@ class SpokenConversionParser {
           for (final r in first.where((r) => r.dimension == d)) {
             final big = _units.unit(d, r.unit);
             final small = _units.unit(d, rest.unit.unit);
-            if (big.factor <= small.factor || n.isNegative) continue;
+            // Feet and inches go together; inches and centimetres do not.
+            if (big.group != small.group ||
+                big.factor <= small.factor ||
+                n.isNegative) {
+              continue;
+            }
             out.add((
               amount: _units.convert(n, big, small) + rest.amount,
               unit: rest.unit,
@@ -203,7 +221,7 @@ class SpokenConversionParser {
         )
         .replaceAll(RegExp(r'[?!,;:]|\.(?!\d)'), ' ')
         .replaceAll('=', ' = ')
-        .replaceAll(RegExp(r'(?<=[a-z])-(?=[a-z])'), ' ')
+        .replaceAll(RegExp(r'(?<=[a-z0-9])-(?=[a-z])'), ' ')
         .replaceAllMapped(RegExp(r'''(\d)([a-z"'])'''), (m) {
           // Keeps m2 and ft3 whole, splits 5km.
           return '${m[1]} ${m[2]}';

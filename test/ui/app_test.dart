@@ -51,8 +51,12 @@ class FakeSpeech extends NativeBridge {
   @override
   Future<SpeechOutcome> listen({
     required String prompt,
+    required String hint,
     required String Function() grammar,
+    void Function()? onRecorded,
   }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    onRecorded?.call();
     await Future<void>.delayed(const Duration(milliseconds: 100));
     return outcome;
   }
@@ -158,8 +162,10 @@ void main() {
     await t.pump();
     expect(find.textContaining('Listening…'), findsOneWidget);
     expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
+    await t.pump(const Duration(milliseconds: 110));
+    expect(find.text('Working out what you said…'), findsOneWidget);
     await t.pumpAndSettle(const Duration(milliseconds: 100));
-    expect(find.textContaining('Listening…'), findsNothing);
+    expect(find.text('Working out what you said…'), findsNothing);
   }
 
   testWidgets('a spoken conversion shows its answer and opens the converter', (
@@ -200,6 +206,7 @@ void main() {
   for (final (problem, note) in [
     (SpeechProblem.notHeard, 'Didn’t catch a conversion'),
     (SpeechProblem.noPermission, 'blocking the microphone'),
+    (SpeechProblem.noMicrophone, 'No microphone is working'),
     (SpeechProblem.unavailable, 'Speech isn’t available'),
     (SpeechProblem.cancelled, null),
   ]) {

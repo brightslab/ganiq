@@ -10,10 +10,10 @@ the GitHub workflow are written but have not been run either.
 | Check | Result |
 |---|---|
 | Static analysis | 0 issues |
-| Automated tests | 179 of 179 pass |
+| Automated tests | 191 of 191 pass |
 | Windows release app | Built, started, closed cleanly |
 | Android APK | Built; signature and 16 KB alignment verified |
-| Speech on Windows | Phrase list and listening tested; **not tried with a real voice** |
+| Speech on Windows | Whisper tested on synthetic voices; **real voices not measured** |
 | APK on a real phone | **Not tested**, including speech |
 | Inno Setup installer | **Not built here** (Inno Setup is not installed) |
 | GitHub Actions workflow | **Not run** (YAML syntax checked only) |
@@ -83,15 +83,18 @@ build 10.4 ms, now 2.5 ms).
 
 ### Speech
 
-- The sentence reader passes 60 sentence tests and 38 number tests, including
-  lakh, crore, “five feet ten inches” and “pounds” as weight or money.
-- The Windows phrase list was tested with two synthetic voices, US and British,
-  using the older Windows recogniser because it accepts sound files. It heard
-  30 of 32 conversions correctly; “tola” became “tonne” once, and “bigha”
-  became “biswa” once. Unrelated sentences were ignored.
-- The recogniser the app uses loads the same list, listens for 7 seconds and
-  stops on request, and never runs past 14. Accuracy with real voices and accents is not measured.
+- The sentence reader passes over 100 tests, including lakh, crore, “five feet ten inches” and “pounds” as weight or money.
+- **Whisper on Windows:** 29 sentences from three synthetic voices were tested
+  clean, at 3% volume and with background noise. All 87 recordings gave the right
+  request. Fifteen recordings of hiss, hum, knocks and beeps gave no answer.
+- **Speed:** about 0.9 seconds after the sentence ends. Slower PCs take longer.
+- **Not measured:** real voices and accents, which are harder than synthetic ones.
+- **Fallback:** the recogniser that comes with Windows is used if Whisper cannot
+  run. It is clearly less accurate.
 - The answer always names both units or currencies, so a mishearing is visible.
+
+**Found and fixed:** Whisper invented sentences such as “1 kilo to square feet”
+from plain noise.
 
 ## 3. Security, offline use and edge cases
 

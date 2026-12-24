@@ -80,6 +80,14 @@ class ColumnsBlock extends ResultBlock {
   final List<ColumnPoint> points;
 }
 
+/// Lines over time. The last series is drawn quietly, as something to compare
+/// the others with. `points[i].values` lines up with [series].
+class LinesBlock extends ResultBlock {
+  const LinesBlock(super.title, {required this.series, required this.points});
+  final List<String> series;
+  final List<ColumnPoint> points;
+}
+
 class ColumnPoint {
   const ColumnPoint(this.label, this.values);
   final String label;

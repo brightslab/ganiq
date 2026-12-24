@@ -172,6 +172,19 @@ CalculatorModule buildFundModule(FundRepository repo) => CalculatorModule(
     const columns = ['Fund', 'Yearly return', 'Paid in', 'Value now', 'Gain'];
     final back = years * 12 + 1;
     final from = repo.months[repo.months.length - back + (sip ? 1 : 0)];
+    final history = [
+      for (final o in all.take(3))
+        valueOverTime(
+          o.fund,
+          years: years,
+          amount: v.dec('amount').toDouble(),
+          monthly: sip,
+        ),
+    ];
+    final shownDays = [
+      ...repo.months.skip(repo.months.length - back + (sip ? 1 : 0)),
+      all.first.fund.latestOn,
+    ];
     return CalcResult(
       label: 'Best past result',
       headline: money(all.first.value),
@@ -184,18 +197,18 @@ CalculatorModule buildFundModule(FundRepository repo) => CalculatorModule(
         ResultRow('Lowest of ${all.length}', money(all.last.value)),
       ],
       blocks: [
-        ColumnsBlock(
-          'Value now',
-          series: const ['Value now'],
+        LinesBlock(
+          'Top 3 over time',
+          series: [for (final o in all.take(3)) o.fund.name, 'Paid in'],
           points: [
-            for (final (label, o) in [
-              ('1st', all[0]),
-              ('2nd', all[1]),
-              ('3rd', all[2]),
-              ('Middle', middle),
-              ('Lowest', all.last),
-            ])
-              ColumnPoint(label, [Dec.parse(o.value.toStringAsFixed(2))]),
+            for (final (i, on) in shownDays.indexed)
+              ColumnPoint(formatDate(on), [
+                for (final v in [
+                  for (final h in history) h.values[i],
+                  history.first.paid[i],
+                ])
+                  Dec.parse(v.toStringAsFixed(2)),
+              ]),
           ],
         ),
         TableBlock(

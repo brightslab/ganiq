@@ -195,7 +195,7 @@ class OmniColors extends ThemeExtension<OmniColors> {
   static const dark = OmniColors(
     ground: Color(0xFF07141A),
     glowA: Color(0xFF0B4A52),
-    glowB: Color(0xFF4A1238),
+    glowB: Color(0xFF1C2C78),
     surface: Color(0xFF11232B),
     neutral: Paintwork(
       Color(0xFF27424E),

@@ -12,6 +12,7 @@ import 'package:omnicalc/app/services.dart';
 import 'package:omnicalc/data/platform/native_bridge.dart';
 import 'package:omnicalc/data/storage/key_value_store.dart';
 import 'package:omnicalc/features/modules.dart';
+import 'package:omnicalc/features/shared/screen_frame.dart';
 
 import '../test/flutter_test_config.dart';
 
@@ -71,7 +72,14 @@ void main() {
       }
       if (scroll != 0) {
         await t.drag(
-          find.byType(Scrollable).last,
+          module == null
+              ? find.byType(Scrollable).last
+              : find
+                    .descendant(
+                      of: find.byType(PageBody).last,
+                      matching: find.byType(Scrollable),
+                    )
+                    .first,
           Offset(0, -scroll),
           warnIfMissed: false,
         );
@@ -123,6 +131,22 @@ void main() {
       desk,
       ThemeMode.dark,
       module: 'compare_funds',
+    );
+    await shot(
+      'phone-funds-graph-dark',
+      phone,
+      ThemeMode.dark,
+      module: 'compare_funds',
+      inputs: {'category': 'flexi'},
+      scroll: 960,
+    );
+    await shot('phone-compass-dark', phone, ThemeMode.dark, module: 'compass');
+    await shot(
+      'phone-currency-list-light',
+      phone,
+      ThemeMode.light,
+      module: 'currency',
+      scroll: 1200,
     );
     await shot(
       'phone-compass-light',

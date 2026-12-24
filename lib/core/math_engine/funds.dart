@@ -99,3 +99,32 @@ double? _yearlyReturn(double multiple, List<double> ages) {
   }
   return lo * 100;
 }
+
+/// The value of the same investment as [pastOutcomes] at each month end of the
+/// period and at the latest price, with what had been paid in by then.
+({List<double> values, List<double> paid}) valueOverTime(
+  FundPrices f, {
+  required int years,
+  required double amount,
+  required bool monthly,
+}) {
+  final first = f.monthEnds.length - years * 12 - 1;
+  final values = <double>[];
+  final paid = <double>[];
+  if (!monthly) {
+    for (final price in [...f.monthEnds.skip(first), f.latest]) {
+      values.add(amount * price / f.monthEnds[first]);
+      paid.add(amount);
+    }
+    return (values: values, paid: paid);
+  }
+  var units = 0.0;
+  for (final price in f.monthEnds.skip(first + 1)) {
+    units += amount / price;
+    values.add(units * price);
+    paid.add(amount * (paid.length + 1));
+  }
+  values.add(units * f.latest);
+  paid.add(paid.last);
+  return (values: values, paid: paid);
+}

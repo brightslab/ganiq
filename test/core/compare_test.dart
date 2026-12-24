@@ -197,6 +197,33 @@ void main() {
       expect(once.yearlyPercent, closeTo(18.6380035, 1e-6));
     });
 
+    test('the line over time ends at the ranked result', () async {
+      final r = repo(MemoryStore());
+      await r.load();
+      for (final monthly in [true, false]) {
+        for (final years in [1, 3, 5, 10]) {
+          for (final o in pastOutcomes(
+            r.funds,
+            r.months,
+            years: years,
+            amount: 5000,
+            monthly: monthly,
+          ).take(5)) {
+            final line = valueOverTime(
+              o.fund,
+              years: years,
+              amount: 5000,
+              monthly: monthly,
+            );
+            expect(line.values.last, closeTo(o.value, 1e-6));
+            expect(line.paid.last, closeTo(o.paid, 1e-6));
+            expect(line.values, hasLength(years * 12 + (monthly ? 1 : 2)));
+            expect(line.values.first, closeTo(5000, 1e-6));
+          }
+        }
+      }
+    });
+
     test('new month: prices update, the month end is added and kept', () async {
       final store = MemoryStore();
       final asked = <String>[];

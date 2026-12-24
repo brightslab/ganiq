@@ -157,6 +157,19 @@ class ResultDetails extends StatelessWidget {
                         ),
                     ],
                   ),
+                  LinesBlock() => LineChart(
+                    series: b.series,
+                    axisLabel: (v) =>
+                        f.compact(Dec.parse(v.toStringAsFixed(2))),
+                    data: [
+                      for (final p in b.points)
+                        ColumnDatum(
+                          p.label,
+                          [for (final v in p.values) v.toDouble()],
+                          [for (final v in p.values) f.money(v, places: 0)],
+                        ),
+                    ],
+                  ),
                   GaugeBlock() => Gauge3D(
                     min: b.min.toDouble(),
                     value: b.value.toDouble(),

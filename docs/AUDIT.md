@@ -10,7 +10,7 @@ the GitHub workflow are written but have not been run either.
 | Check | Result |
 |---|---|
 | Static analysis | 0 issues |
-| Automated tests | 270 of 270 pass |
+| Automated tests | 272 of 272 pass |
 | Web app | Calculation tests (189) pass as JavaScript; screens checked in a Chromium browser at iPhone size; **not tested on an iPhone** |
 | Windows release app | Built, started, closed cleanly |
 | Android APK | Built; signature and 16 KB alignment verified |

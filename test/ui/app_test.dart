@@ -385,6 +385,26 @@ void main() {
     }
   });
 
+  testWidgets('Currency lists what one of each costs in rupees', (t) async {
+    final s = await pump(t, const Size(420, 900));
+    openModule(t.element(find.byType(AppShell)), s.registry.find('currency')!);
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(
+      find.text('1 UAE dirham'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('What 1 of each costs in INR'), findsOneWidget);
+    await t.ensureVisible(find.text('1 UAE dirham'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('1 UAE dirham'));
+    await t.pumpAndSettle();
+    expect(
+      find.textContaining('1 AED = 25.2', skipOffstage: false),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('impossible conversions explain themselves', (t) async {
     await pump(t, const Size(420, 900));
     await t.enterText(find.byType(TextField), '-500 celsius to fahrenheit');

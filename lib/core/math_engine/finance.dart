@@ -203,7 +203,7 @@ Dec compoundAmount(Dec principal, Dec annualPercent, int perYear, Dec years) {
   return principal * DecMath.pow(base, Dec.fromInt(perYear) * years);
 }
 
-enum FdPayout { maturity, simple, monthly, quarterly, yearly }
+enum FdPayout { maturity, simple, monthly, quarterly, halfYearly, yearly }
 
 class FdResult {
   const FdResult({
@@ -249,10 +249,14 @@ FdResult fixedDeposit({
     case FdPayout.simple:
       final i = (principal * annualPercent * years / _hundred).money;
       return FdResult(maturity: principal + i, interest: i);
-    case FdPayout.monthly || FdPayout.quarterly || FdPayout.yearly:
+    case FdPayout.monthly ||
+        FdPayout.quarterly ||
+        FdPayout.halfYearly ||
+        FdPayout.yearly:
       final k = switch (payout) {
         FdPayout.monthly => 12,
         FdPayout.quarterly => 4,
+        FdPayout.halfYearly => 2,
         _ => 1,
       };
       final each =

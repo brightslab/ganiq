@@ -9,7 +9,7 @@ import '../../design/widgets/slab.dart';
 import '../shared/input_fields.dart';
 import '../shared/screen_frame.dart';
 
-const appVersion = '1.2.0';
+const appVersion = '1.3.0';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});

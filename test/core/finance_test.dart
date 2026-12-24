@@ -143,6 +143,8 @@ void main() {
       expect(monthly.payoutCount, 60);
       expect(monthly.maturity, 100000.dec);
       expect(fd(FdPayout.quarterly).payout, 1750.dec);
+      expect(fd(FdPayout.halfYearly).payout, '3530.63'.dec);
+      expect(fd(FdPayout.halfYearly).payoutCount, 10);
     });
 
     test('edge cases', () {

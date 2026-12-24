@@ -499,6 +499,207 @@ class _ColumnsPainter extends CustomPainter {
   bool shouldRepaint(_ColumnsPainter old) => true;
 }
 
+/// Thin lines over time, with the last series in a muted colour. Tap or drag to
+/// read the values at any point.
+class LineChart extends StatefulWidget {
+  const LineChart({
+    super.key,
+    required this.series,
+    required this.data,
+    required this.axisLabel,
+  });
+  final List<String> series;
+  final List<ColumnDatum> data;
+  final String Function(double value) axisLabel;
+
+  @override
+  State<LineChart> createState() => _LineChartState();
+}
+
+class _LineChartState extends State<LineChart> {
+  int? _picked;
+  static const double _axis = 58;
+
+  int get _last => widget.data.length - 1;
+
+  void _pick(double x, double width) {
+    final i = ((x - _axis) / (width - _axis - 8) * _last).round();
+    final at = i.clamp(0, _last);
+    if (at != _picked) setState(() => _picked = at);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.data.length < 2) return const SizedBox.shrink();
+    final c = OmniColors.of(context);
+    final t = Theme.of(context).textTheme;
+    final count = widget.series.length;
+    final colors = [
+      for (var i = 0; i < count - 1; i++)
+        // Blue, amber and teal: calm, and safe for colour blindness.
+        [c.series[0], c.series[1], c.series[3], c.series[2]][i % 4],
+      c.inkMuted,
+    ];
+    final at = (_picked ?? _last).clamp(0, _last);
+    final shown = widget.data[at];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(shown.label, style: t.titleMedium),
+        const SizedBox(height: Space.xs),
+        for (final (i, name) in widget.series.indexed)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(
+              children: [
+                Swatch(colors[i]),
+                const SizedBox(width: Space.s),
+                Expanded(child: Text(name, style: t.bodyMedium)),
+                const SizedBox(width: Space.s),
+                Text(
+                  shown.valueTexts[i],
+                  style: t.bodyMedium!.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: Space.m),
+        ExcludeSemantics(
+          child: SizedBox(
+            height: 210,
+            child: LayoutBuilder(
+              builder: (context, box) => MouseRegion(
+                onHover: (e) => _pick(e.localPosition.dx, box.maxWidth),
+                child: GestureDetector(
+                  onTapDown: (e) => _pick(e.localPosition.dx, box.maxWidth),
+                  onHorizontalDragUpdate: (e) =>
+                      _pick(e.localPosition.dx, box.maxWidth),
+                  child: _Grow(
+                    builder: (context, v) => CustomPaint(
+                      size: box.biggest,
+                      painter: _LinesPainter(
+                        data: widget.data,
+                        colors: colors,
+                        grid: c.wellEdge,
+                        surface: c.surface,
+                        label: t.bodySmall!.copyWith(fontSize: 12.5),
+                        axisLabel: widget.axisLabel,
+                        picked: _picked == null ? null : at,
+                        axis: _axis,
+                        grow: v,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LinesPainter extends CustomPainter {
+  const _LinesPainter({
+    required this.data,
+    required this.colors,
+    required this.grid,
+    required this.surface,
+    required this.label,
+    required this.axisLabel,
+    required this.picked,
+    required this.axis,
+    required this.grow,
+  });
+  final List<ColumnDatum> data;
+  final List<Color> colors;
+  final Color grid;
+  final Color surface;
+  final TextStyle label;
+  final String Function(double) axisLabel;
+  final int? picked;
+  final double axis;
+
+  /// 0 to 1: how much of the lines is drawn, from the left.
+  final double grow;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final peak = data.fold(0.0, (a, d) => d.values.fold(a, math.max));
+    if (peak <= 0 || !peak.isFinite) return;
+    final step = _ColumnsPainter._niceStep(peak);
+    final top = (peak / step).ceil() * step;
+    const head = 16.0;
+    final floor = size.height - 24;
+    final right = size.width - 8;
+    double x(int i) => axis + (right - axis) * i / (data.length - 1);
+    double y(double v) => floor - (floor - head) * v / top;
+    void text(String s, Offset at, double anchor) {
+      final p = TextPainter(
+        text: TextSpan(text: s, style: label),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      p
+        ..paint(canvas, at - Offset(p.width * anchor, 0))
+        ..dispose();
+    }
+
+    final line = Paint()
+      ..color = grid
+      ..strokeWidth = 1;
+    for (var v = 0.0; v <= top + step / 2; v += step) {
+      canvas.drawLine(Offset(axis, y(v)), Offset(right, y(v)), line);
+      text(axisLabel(v), Offset(axis - 8, y(v) - 9), 1);
+    }
+    text(data.first.label, Offset(axis, floor + 5), 0);
+    text(data.last.label, Offset(right, floor + 5), 1);
+
+    canvas
+      ..save()
+      ..clipRect(
+        Rect.fromLTRB(0, 0, axis + (size.width - axis) * grow, size.height),
+      );
+    // Quiet comparison first, the leading series on top.
+    for (var s = colors.length - 1; s >= 0; s--) {
+      final path = Path()..moveTo(x(0), y(data.first.values[s]));
+      for (var i = 1; i < data.length; i++) {
+        path.lineTo(x(i), y(data[i].values[s]));
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = colors[s]
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s == colors.length - 1 ? 1.6 : 2.4
+          ..strokeJoin = StrokeJoin.round
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    canvas.restore();
+    if (picked case final int i) {
+      canvas.drawLine(
+        Offset(x(i), head),
+        Offset(x(i), floor),
+        line..color = colors.last,
+      );
+      for (var s = colors.length - 1; s >= 0; s--) {
+        final dot = Offset(x(i), y(data[i].values[s]));
+        canvas
+          ..drawCircle(dot, 5.5, Paint()..color = surface)
+          ..drawCircle(dot, 4, Paint()..color = colors[s]);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LinesPainter old) =>
+      old.data != data ||
+      old.picked != picked ||
+      old.grow != grow ||
+      old.surface != surface;
+}
+
 class GaugeSegment {
   const GaugeSegment(this.label, this.upTo, this.color);
   final String label;

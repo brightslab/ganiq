@@ -117,6 +117,9 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
           final ok =
               amountError == null && spreadError == null && fixedError == null;
           final mid = fx.cross(_from, _to);
+          final home = fx.codes.contains(s.settings.currencyCode)
+              ? s.settings.currencyCode
+              : 'USD';
           final r = ok
               ? convertWithFees(
                   amount: amount!,
@@ -345,6 +348,45 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
                                           amount! * fx.cross(_from, code),
                                           code,
                                         ),
+                                  style: t.titleMedium,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Space.l),
+              Slab(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('What 1 of each costs in $home', style: t.titleMedium),
+                    const SizedBox(height: Space.xs),
+                    for (final code in _watch)
+                      if (code != home && fx.codes.contains(code))
+                        InkWell(
+                          borderRadius: BorderRadius.circular(Radii.field),
+                          onTap: () => setState(() {
+                            _from = code;
+                            _to = home;
+                          }),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 11,
+                              horizontal: Space.xs,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    '1 ${currencyNames[code] ?? code}',
+                                    style: t.bodyMedium,
+                                  ),
+                                ),
+                                Text(
+                                  money(fx.cross(code, home), home),
                                   style: t.titleMedium,
                                 ),
                               ],

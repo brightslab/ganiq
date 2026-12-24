@@ -234,6 +234,7 @@ final _fixedDeposit = CalculatorModule(
         'maturity': 'At maturity, compounded',
         'monthly': 'Monthly',
         'quarterly': 'Quarterly',
+        'halfYearly': 'Half-yearly',
         'yearly': 'Yearly',
         'simple': 'At maturity, simple',
       },

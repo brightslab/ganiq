@@ -15,19 +15,16 @@ flutter = shutil.which("flutter") or sys.exit("Flutter is not on the PATH")
 subprocess.run([flutter, "build", "web", "--release", "--no-web-resources-cdn", "--base-href", args.base], cwd=ROOT, check=True)
 built = os.path.join(ROOT, "build", "web")
 
-# Only Safari's and Firefox's engine, and Chrome's smaller one, are used.
+# web/flutter_bootstrap.js uses one drawing engine in every browser.
 files = {}
 for folder, _, names in os.walk(built):
     for name in names:
         full = os.path.join(folder, name)
         path = os.path.relpath(full, built).replace(os.sep, "/")
-        unused = path.endswith(".symbols") or path.startswith("canvaskit/") and not (
-            path in ("canvaskit/canvaskit.js", "canvaskit/canvaskit.wasm") or path.startswith("canvaskit/chromium/"))
+        unused = path.startswith("canvaskit/") and path not in ("canvaskit/canvaskit.js", "canvaskit/canvaskit.wasm")
         if unused or path in ("sw.js", ".last_build_id", "flutter_service_worker.js"):
             os.remove(full)
             continue
-        if path.startswith("canvaskit/chromium/"):
-            continue  # Kept for Chrome, but iPhones need not store it.
         with open(full, "rb") as f:
             files[path] = hashlib.sha256(f.read()).hexdigest()[:16]
 

@@ -6,6 +6,8 @@ _flutter.loader.load({
   config: {
     // Everything comes from this site: nothing from Google's servers.
     canvasKitBaseUrl: 'canvaskit/',
+    // The one Safari needs. tool/build_web.py leaves the others out.
+    canvasKitVariant: 'full',
     fontFallbackBaseUrl: 'fonts/fallback/',
   },
   onEntrypointLoaded: async (engine) => {

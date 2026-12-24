@@ -119,7 +119,7 @@ python tool\build_web.py
 ```
 
 The first command refreshes the mutual fund prices, which browsers cannot
-download themselves. The second creates `dist\web`, about 19 MB. Any host that
+download themselves. The second creates `dist\web`, about 13 MB. Any host that
 serves plain files over **https** will do; Safari blocks the microphone and
 sensors without it. If the app is not at the top of the site, name its folder:
 `--base /omnicalc/`.

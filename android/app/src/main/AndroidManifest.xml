@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Only used to download exchange rates. -->
+    <!-- Only used to download exchange rates, metal and fund prices. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Asked for the first time the microphone button is tapped. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+    <uses-feature android:name="android.hardware.sensor.compass" android:required="false"/>
+    <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false"/>
     <application
         android:label="OmniCalc"
         android:allowBackup="false"

@@ -10,11 +10,11 @@ the GitHub workflow are written but have not been run either.
 | Check | Result |
 |---|---|
 | Static analysis | 0 issues |
-| Automated tests | 258 of 258 pass |
+| Automated tests | 268 of 268 pass |
 | Windows release app | Built, started, closed cleanly |
 | Android APK | Built; signature and 16 KB alignment verified |
 | Speech on Windows | Whisper tested on synthetic voices; **real voices not measured** |
-| APK on a real phone | **Not tested**, including speech |
+| APK on a real phone | **Not tested**, including speech, compass and level |
 | Inno Setup installer | **Not built here** (Inno Setup is not installed) |
 | GitHub Actions workflow | **Not run** (YAML syntax checked only) |
 
@@ -88,13 +88,14 @@ build 10.4 ms, now 2.5 ms).
 ### Speech
 
 - The sentence reader passes over 100 tests, including lakh, crore, “five feet ten inches” and “pounds” as weight or money.
-- **Whisper on Windows:** 29 sentences from three synthetic voices were tested
+- **Whisper:** 29 sentences from three synthetic voices were tested
   clean, at 3% volume and with background noise. All 87 recordings gave the right
-  request. Fifteen recordings of hiss, hum, knocks and beeps gave no answer.
-- **Speed:** about 0.9 seconds after the sentence ends. Slower PCs take longer.
+  request. Fifteen recordings of hiss, hum, knocks and beeps gave no answer. This
+  was measured on a PC. Android runs the same code but was not measured.
+- **Speed:** under a second on this PC. Phones take longer, probably a few seconds.
 - **Not measured:** real voices and accents, which are harder than synthetic ones.
-- **Fallback:** the recogniser that comes with Windows is used if Whisper cannot
-  run. It is clearly less accurate.
+- **Fallback:** the speech recognition of Windows or the phone is used if Whisper
+  cannot run. It is less accurate.
 - The answer always names both units or currencies, so a mishearing is visible.
 
 **Found and fixed:** Whisper invented sentences such as “1 kilo to square feet”
@@ -111,16 +112,19 @@ from plain noise.
   turned off in Settings. They send no input or identifier; like any web request,
   they reveal the device's IP address. Replies are size-limited and
   checked, and a bad reply never replaces good rates.
-- **Speech:** the microphone opens only after a tap on its button. On Windows,
-  recognition is offline and no audio is saved. On Android, the phone's speech
-  app does the listening and may send audio to its maker, such as Google.
+- **Speech:** the microphone opens only after a tap on its button, and closes when
+  you leave the app. Recognition is offline and no audio is saved. Android phones
+  that cannot run Whisper use the phone's speech app, which may send audio to its
+  maker, such as Google.
 - **Input:** the keypad uses a fixed grammar with limits on length, nesting and
   number size. Nothing is ever executed as code.
 - **Storage:** private app folder, written so that a crash keeps the last good
   copy. Damaged files are set aside and defaults used. History is limited to 200
   entries. Files are **not encrypted**, so anyone using your Windows account can
   read them. Android cloud backup is off.
-- **Permissions:** Android asks for internet access only.
+- **Permissions:** Android asks for the microphone the first time you tap its
+  button. Internet access is the only other permission. The compass and level need
+  none.
 - **Disclaimers:** shown with loans, deposits, funds, GST, currency and BMI, and
   included in copied or shared text for form calculators.
 
@@ -154,7 +158,9 @@ from plain noise.
 
 **Known limits**
 
-- Speech covers unit and currency conversions, in English.
+- Speech covers unit and currency conversions, gold and silver, in English.
+- The compass shows magnetic north. Phone sensors vary, so use a real spirit level
+  for building work.
 - English only, and no iOS, macOS or web build.
 - One rate change and one one-time part-payment per loan, plus monthly and yearly
   extras.
@@ -179,8 +185,8 @@ from plain noise.
 
 ## Before you publish
 
-1. Install the APK on a phone. Try the keypad, a loan, sharing, vibration and
-   the microphone.
+1. Install the APK on a phone. Try the keypad, a loan, sharing, vibration,
+   the microphone, the compass and the level.
 2. Create your signing key, and choose a permanent `applicationId`.
 3. Push to GitHub and confirm the first workflow run passes.
 4. Run the installer that the workflow builds.

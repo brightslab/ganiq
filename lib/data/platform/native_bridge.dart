@@ -22,8 +22,12 @@ class SpeechOutcome {
   final SpeechProblem? problem;
 }
 
+/// The phone sensors behind the compass and the level.
+enum MotionSensor { compass, level }
+
 class NativeBridge {
   const NativeBridge();
+  static const _sensors = EventChannel('omnicalc/sensors');
   static const _channel = MethodChannel('omnicalc/native');
 
   /// App-private storage: `files/` on Android, %APPDATA%\OmniCalc on Windows.
@@ -55,11 +59,18 @@ class NativeBridge {
     }
   }
 
+  /// Readings while someone listens. Compass: degrees from magnetic north, then
+  /// accuracy from 0 to 3. Level: gravity along the screen's right, top and
+  /// front. Ends with a [PlatformException] on a phone without the sensor.
+  Stream<List<double>> motion(MotionSensor sensor) => _sensors
+      .receiveBroadcastStream(sensor.name)
+      .map((v) => (v as List).cast<double>());
+
   bool get hasSpeech => Platform.isAndroid || Platform.isWindows;
 
-  /// Listens for one sentence. Android shows its own speech prompt. Windows
-  /// reads it offline with Whisper, using [hint] for likely words; without
-  /// Whisper it uses its own recogniser and only sentences that fit [grammar].
+  /// Listens for one sentence and reads it offline with Whisper, using [hint]
+  /// for likely words. Without Whisper, Android shows the phone's own speech
+  /// prompt, and Windows its own recogniser, limited to [grammar].
   /// [onRecorded] runs when recording has ended and reading takes a moment.
   Future<SpeechOutcome> listen({
     required String prompt,

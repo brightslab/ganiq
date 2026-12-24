@@ -49,3 +49,7 @@ app.*.map.json
 
 # Local build output
 /dist/
+
+# Copied in by tool/build_whisper_android.ps1
+/android/app/src/main/jniLibs/
+/android/app/src/main/assets/speech/

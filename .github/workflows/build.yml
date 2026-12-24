@@ -112,6 +112,13 @@ jobs:
             printf 'keyPassword=%s\n' "$KEY_PASSWORD"
           } > android/key.properties
       - run: flutter pub get --enforce-lockfile
+      - name: Build the speech engine
+        shell: pwsh
+        run: |
+          sudo apt-get install -y ninja-build
+          $dir = Join-Path $env:RUNNER_TEMP 'whisper'
+          ./tool/get_whisper.ps1 -Dir $dir
+          ./tool/build_whisper_android.ps1 -Whisper $dir
       - run: flutter build apk --release
       - run: flutter build appbundle --release
       - name: Collect files

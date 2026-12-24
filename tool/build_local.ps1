@@ -27,6 +27,10 @@ robocopy $source $WorkDir /MIR /R:5 /W:1 /NFL /NDL /NJH /NJS /NP `
   /XF .omnicalc-build-mirror local.properties GeneratedPluginRegistrant.java gradlew gradlew.bat gradle-wrapper.jar | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "Copying the project failed (robocopy $LASTEXITCODE)" }
 
+if ($Target -ne 'windows') {
+  & (Join-Path $PSScriptRoot 'build_whisper_android.ps1') -AppDir (Join-Path $WorkDir 'android\app')
+}
+
 Push-Location $WorkDir
 try {
   flutter build $Target --release

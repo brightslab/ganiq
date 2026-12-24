@@ -11,7 +11,7 @@
 #include <memory>
 #include <vector>
 
-#include "../speech/speech_gate.h"
+#include "../../native/speech/speech_gate.h"
 
 namespace {
 

@@ -15,16 +15,19 @@ Add Flutter to your PATH once, then open a new terminal:
 [Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path','User') + ';C:\dev\flutter\bin', 'User')
 ```
 
-## Windows .exe
+## Speech recognition files
 
-Download the speech recognition files once, about 200 MB. They go in
+Both apps use them. Download them once, about 200 MB. They go in
 `C:\dev\whisper`, not in this repository:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tool\get_whisper.ps1
 ```
 
-Without them the app still builds, with the less accurate Windows recogniser.
+Without them both apps still build, with the less accurate speech recognition of
+Windows or the phone.
+
+## Windows .exe
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tool\build_local.ps1 -Target windows
@@ -67,8 +70,9 @@ signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /a dist\Om
 powershell -ExecutionPolicy Bypass -File tool\build_local.ps1 -Target apk
 ```
 
-This creates `dist\OmniCalc.apk` for 32-bit ARM, 64-bit ARM and x86-64, Android
-7.0 or later. Until you add a key it is signed with this PC's **debug key**: fine
+This first builds Whisper for phones (`tool\build_whisper_android.ps1`), then
+creates `dist\OmniCalc.apk` for 32-bit ARM, 64-bit ARM and x86-64, Android 7.0 or
+later. It is about 240 MB, mostly the speech model. Until you add a key it is signed with this PC's **debug key**: fine
 for your own phone, not for publishing.
 
 ### Create your signing key (once)
@@ -99,6 +103,10 @@ Play requires an app bundle instead of an APK:
 ```powershell
 powershell -ExecutionPolicy Bypass -File tool\build_local.ps1 -Target appbundle
 ```
+
+The speech model may take the bundle past Play's size limit for an app's base
+module. Check the current limit; if it is over, move `assets/speech` to an
+install-time asset pack.
 
 Before the first upload, choose your permanent `applicationId` in
 `android/app/build.gradle.kts`. It cannot be changed afterwards.

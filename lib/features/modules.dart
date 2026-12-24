@@ -1,6 +1,8 @@
 /// The one list to edit when adding a calculator.
 library;
 
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/registry/calculator_module.dart';
@@ -12,9 +14,12 @@ import 'everyday/everyday_modules.dart';
 import 'investments/investment_modules.dart';
 import 'loans/loan_modules.dart';
 import 'metals/metals_screen.dart';
+import 'sensors/compass_screen.dart';
+import 'sensors/level_screen.dart';
 import 'standard/standard_screen.dart';
 
-CalculatorRegistry buildRegistry() => CalculatorRegistry([
+/// The compass and the level need a phone's sensors, so PCs leave them out.
+CalculatorRegistry buildRegistry({bool? onPhone}) => CalculatorRegistry([
   CalculatorModule.custom(
     id: 'standard',
     title: 'Calculator',
@@ -35,6 +40,7 @@ CalculatorRegistry buildRegistry() => CalculatorRegistry([
   ),
   metalsModule,
   ...everydayModules,
+  if (onPhone ?? Platform.isAndroid) ...[compassModule, levelModule],
   ...converterModules,
   ...investmentModules,
   compareDeposits,

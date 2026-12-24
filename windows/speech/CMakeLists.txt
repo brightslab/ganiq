@@ -30,7 +30,8 @@ foreach(feature AVX AVX2 BMI2 FMA F16C)
 endforeach()
 add_subdirectory("${WHISPER_SOURCE}" "${CMAKE_BINARY_DIR}/whisper" EXCLUDE_FROM_ALL)
 
-add_library(omnicalc_speech SHARED "whisper_api.cpp")
+set(SHARED_SPEECH "${CMAKE_CURRENT_SOURCE_DIR}/../../native/speech")
+add_library(omnicalc_speech SHARED "${SHARED_SPEECH}/whisper_api.cpp")
 target_compile_features(omnicalc_speech PRIVATE cxx_std_17)
 target_compile_options(omnicalc_speech PRIVATE /W4 /EHsc /utf-8)
 target_link_libraries(omnicalc_speech PRIVATE whisper)
@@ -45,7 +46,8 @@ install(FILES "${WHISPER_SOURCE}/LICENSE" DESTINATION "${SPEECH_DATA_DIR}"
 # Measures accuracy on .wav files: speech_check <model> <hint> <files...>
 option(OMNICALC_SPEECH_CHECK "Build the speech accuracy checker" OFF)
 if(OMNICALC_SPEECH_CHECK)
-  add_executable(speech_check "speech_check.cpp" "speech_gate.cpp")
+  add_executable(speech_check "${SHARED_SPEECH}/speech_check.cpp"
+    "${SHARED_SPEECH}/speech_gate.cpp")
   target_compile_features(speech_check PRIVATE cxx_std_17)
   target_compile_options(speech_check PRIVATE /W4 /EHsc /utf-8)
   target_link_libraries(speech_check PRIVATE omnicalc_speech)

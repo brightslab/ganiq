@@ -39,6 +39,11 @@ android {
         versionName = flutter.versionName
     }
 
+    // Whisper reads its model straight out of the APK.
+    androidResources {
+        noCompress += "bin"
+    }
+
     signingConfigs {
         if (hasReleaseKey) {
             create("release") {

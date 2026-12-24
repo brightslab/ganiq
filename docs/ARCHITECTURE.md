@@ -73,19 +73,32 @@ from the shared code, so a module contains only its schema and formula.
 2. That text goes into the Home search box, so it can be corrected by typing.
 3. `SpokenConversionParser` reads it, and `ConversionCard` shows the answer.
 
-Android opens the phone's own speech prompt, so OmniCalc needs no microphone
-permission.
+Both apps run [Whisper](https://github.com/ggml-org/whisper.cpp) offline, with
+shared code in `native/speech/`:
 
-Windows runs [Whisper](https://github.com/ggml-org/whisper.cpp) offline:
+- `speech_gate.cpp` finds the sentence in the live sound.
+- `whisper_api.cpp` reads it twice, with and without a hint of likely words. If
+  the plain reading is only a scrap, nobody spoke. Without this check, Whisper
+  turns noise into a confident sentence taken from the hint. The second reading
+  reuses the first one's sound analysis, and runs in full only if they disagree.
 
-- `windows/speech/speech_gate.cpp` finds the sentence in the live sound.
-- `windows/speech/whisper_api.cpp` reads it twice, with and without a hint of
-  likely words. If the plain reading is only a scrap, nobody spoke. Without this
-  check, Whisper turns noise into a confident sentence taken from the hint.
-- `windows/runner/whisper_listener.cpp` records and loads the library.
+Each platform records and loads the library itself:
+
+- Windows: `windows/runner/whisper_listener.cpp`.
+- Android: `Whisper.kt` and `native/android/speech_jni.cpp`. The library exists in
+  four versions, and the fastest one the processor supports is loaded.
+
+An Android phone with a 32-bit processor or under about 3 GB of memory, or a
+build without the model, opens the phone's own speech app instead.
 
 A PC without AVX2, or a build without the model, uses the recogniser that comes
 with Windows, limited to the sentences in `speech_grammar.dart`.
+
+## Phone sensors
+
+`MotionSensors.kt` streams readings to `NativeBridge.motion` while the compass or
+level is open. `core/math_engine/motion.dart` turns them into headings and slopes.
+`buildRegistry` adds both tools on Android only.
 
 ## How rates stay current
 

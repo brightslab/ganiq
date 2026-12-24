@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/navigation.dart';
@@ -82,7 +83,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() {
       _listening = false;
       if (heard.problem case final SpeechProblem p) {
-        _speechNote = _explain(p);
+        _speechNote = _explain(
+          p,
+          onPhone: defaultTargetPlatform == TargetPlatform.android,
+        );
       } else {
         // The phone's best guess is not always the one that makes sense.
         _query = heard.guesses.firstWhere(
@@ -93,9 +97,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     });
   }
 
-  static String? _explain(SpeechProblem p) => switch (p) {
+  static String? _explain(
+    SpeechProblem p, {
+    required bool onPhone,
+  }) => switch (p) {
     SpeechProblem.cancelled => null,
     SpeechProblem.notHeard => 'Didn’t catch a conversion. $_example.',
+    SpeechProblem.noPermission when onPhone =>
+      'OmniCalc isn’t allowed to use the microphone. Tap the microphone and '
+          'choose Allow, or turn it on in the phone’s Settings, under Apps, '
+          'OmniCalc, Permissions.',
+    SpeechProblem.noMicrophone when onPhone =>
+      'The microphone isn’t available. Another app may be using it, such as a '
+          'phone call.',
     SpeechProblem.noPermission =>
       'Windows is blocking the microphone. In Windows Settings, open '
           'Privacy & security, then Microphone, and allow desktop apps.',

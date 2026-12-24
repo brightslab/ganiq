@@ -33,6 +33,10 @@ class SettingsRepository extends ChangeNotifier {
   bool autoRefreshRates = true;
   AngleUnit angleUnit = AngleUnit.degrees;
 
+  /// The phone's own error when lying flat, in degrees, set on the Level.
+  double levelZeroX = 0;
+  double levelZeroY = 0;
+
   NumberFormatter get formatter => NumberFormatter(
     currencySymbol: currencySymbols[currencyCode] ?? currencyCode,
     grouping: grouping,
@@ -51,6 +55,10 @@ class SettingsRepository extends ChangeNotifier {
     if (currencySymbols.containsKey(j['currency'])) {
       currencyCode = j['currency'] as String;
     }
+    double small(String k) =>
+        j[k] is num ? (j[k] as num).toDouble().clamp(-5.0, 5.0) : 0;
+    levelZeroX = small('levelZeroX');
+    levelZeroY = small('levelZeroY');
     haptics = flag('haptics', haptics);
     reduceMotion = flag('reduceMotion', reduceMotion);
     keepHistory = flag('keepHistory', keepHistory);
@@ -71,6 +79,8 @@ class SettingsRepository extends ChangeNotifier {
       'reduceMotion': reduceMotion,
       'keepHistory': keepHistory,
       'autoRefreshRates': autoRefreshRates,
+      'levelZeroX': levelZeroX,
+      'levelZeroY': levelZeroY,
     });
   }
 }

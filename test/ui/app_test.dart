@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omnicalc/app/navigation.dart';
 import 'package:omnicalc/app/omni_app.dart';
 import 'package:omnicalc/app/services.dart';
 import 'package:omnicalc/core/format/number_formatter.dart';
@@ -32,7 +35,7 @@ Future<AppServices> pump(
   addTearDown(t.platformDispatcher.clearAllTestValues);
   final s = AppServices(
     store: MemoryStore(),
-    registry: buildRegistry(),
+    registry: buildRegistry(onPhone: true),
     clock: () => DateTime(2026, 12, 24, 10),
     fxFetcher: () async => throw Exception('offline'),
     fundFetcher: (_) async => throw Exception('offline'),
@@ -48,8 +51,12 @@ Future<AppServices> pump(
 }
 
 class FakeSpeech extends NativeBridge {
-  const FakeSpeech(this.outcome);
+  const FakeSpeech(this.outcome, {this.readings = const {}});
   final SpeechOutcome outcome;
+  final Map<MotionSensor, Stream<List<double>>> readings;
+  @override
+  Stream<List<double>> motion(MotionSensor sensor) =>
+      readings[sensor] ?? Stream.error(PlatformException(code: 'unavailable'));
   @override
   bool get hasSpeech => true;
   @override
@@ -209,8 +216,8 @@ void main() {
 
   for (final (problem, note) in [
     (SpeechProblem.notHeard, 'Didn’t catch a conversion'),
-    (SpeechProblem.noPermission, 'blocking the microphone'),
-    (SpeechProblem.noMicrophone, 'No microphone is working'),
+    (SpeechProblem.noPermission, 'isn’t allowed to use the microphone'),
+    (SpeechProblem.noMicrophone, 'Another app may be using it'),
     (SpeechProblem.unavailable, 'Speech isn’t available'),
     (SpeechProblem.cancelled, null),
   ]) {
@@ -278,6 +285,78 @@ void main() {
     expect(find.text('Bank of India Flexi Cap Fund'), findsWidgets);
   });
 
+  testWidgets('the compass turns, and says when it is unsure', (t) async {
+    final readings = StreamController<List<double>>();
+    addTearDown(readings.close);
+    final s = await pump(
+      t,
+      const Size(360, 720),
+      native: FakeSpeech(
+        const SpeechOutcome.heard([]),
+        readings: {MotionSensor.compass: readings.stream},
+      ),
+    );
+    openModule(t.element(find.byType(AppShell)), s.registry.find('compass')!);
+    await t.pumpAndSettle();
+    expect(find.text('Waiting for the sensor…'), findsOneWidget);
+    readings.add([359.7, 3]);
+    await t.pumpAndSettle();
+    expect(find.text('0° N'), findsOneWidget);
+    expect(find.textContaining('figure of eight'), findsNothing);
+    for (var i = 0; i < 40; i++) {
+      readings.add([92, 1]);
+    }
+    await t.pumpAndSettle();
+    expect(find.text('92° E'), findsOneWidget);
+    expect(find.textContaining('figure of eight'), findsOneWidget);
+  });
+
+  testWidgets('the level reads flat and on edge, and can be zeroed', (t) async {
+    final readings = StreamController<List<double>>();
+    addTearDown(readings.close);
+    final s = await pump(
+      t,
+      const Size(360, 720),
+      native: FakeSpeech(
+        const SpeechOutcome.heard([]),
+        readings: {MotionSensor.level: readings.stream},
+      ),
+    );
+    openModule(t.element(find.byType(AppShell)), s.registry.find('level')!);
+    await t.pumpAndSettle();
+    // sin 1.5° × 9.81: the right side is 1.5° higher.
+    readings.add([0.25679, 0, 9.80664]);
+    await t.pumpAndSettle();
+    expect(find.text('1.5°'), findsOneWidget);
+    expect(find.text('Rises 26 mm over a metre'), findsOneWidget);
+    await t.ensureVisible(find.text('Set this as zero'));
+    await t.tap(find.text('Set this as zero'));
+    readings.add([0.25679, 0, 9.80664]);
+    await t.pumpAndSettle();
+    expect(find.text('0.0°'), findsOneWidget);
+    expect(find.text('Level'), findsWidgets);
+    // Standing upright: the correction for lying flat no longer applies.
+    for (var i = 0; i < 60; i++) {
+      readings.add([0, 9.81, 0]);
+    }
+    await t.pumpAndSettle();
+    expect(find.text('0.0°'), findsOneWidget);
+    expect(find.text('Set this as zero'), findsNothing);
+  });
+
+  testWidgets('a phone without the sensors says so', (t) async {
+    final s = await pump(t, const Size(360, 720));
+    final home = t.element(find.byType(AppShell));
+    for (final (id, text) in [
+      ('compass', 'This phone has no compass sensor.'),
+      ('level', 'This phone has no tilt sensor.'),
+    ]) {
+      openModule(home, s.registry.find(id)!);
+      await t.pumpAndSettle();
+      expect(find.text(text), findsOneWidget);
+    }
+  });
+
   testWidgets('impossible conversions explain themselves', (t) async {
     await pump(t, const Size(420, 900));
     await t.enterText(find.byType(TextField), '-500 celsius to fahrenheit');
@@ -290,6 +369,19 @@ void main() {
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('microphone help names Windows settings on a PC', (t) async {
+    await pump(
+      t,
+      const Size(1280, 800),
+      native: const FakeSpeech(
+        SpeechOutcome.failed(SpeechProblem.noPermission),
+      ),
+    );
+    await t.tap(find.byIcon(Icons.mic_rounded));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Windows is blocking'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('dashboard search answers sums and reports no match', (t) async {
     await pump(t, const Size(420, 900));

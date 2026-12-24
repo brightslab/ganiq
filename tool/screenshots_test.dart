@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omnicalc/app/navigation.dart';
 import 'package:omnicalc/app/omni_app.dart';
 import 'package:omnicalc/app/services.dart';
+import 'package:omnicalc/data/platform/native_bridge.dart';
 import 'package:omnicalc/data/storage/key_value_store.dart';
 import 'package:omnicalc/features/modules.dart';
 
@@ -35,7 +36,8 @@ void main() {
         ..devicePixelRatio = 1;
       final s = AppServices(
         store: MemoryStore(),
-        registry: buildRegistry(),
+        registry: buildRegistry(onPhone: size.width < 600),
+        native: const _StillPhone(),
         clock: () => DateTime(2026, 12, 25, 1),
         fxFetcher: () async => throw Exception('offline'),
         fundFetcher: (_) async => throw Exception('offline'),
@@ -122,6 +124,13 @@ void main() {
       ThemeMode.dark,
       module: 'compare_funds',
     );
+    await shot(
+      'phone-compass-light',
+      phone,
+      ThemeMode.light,
+      module: 'compass',
+    );
+    await shot('phone-level-dark', phone, ThemeMode.dark, module: 'level');
     await shot('phone-keypad-light', phone, ThemeMode.light, tab: 'Keypad');
     await shot(
       'phone-scientific-dark',
@@ -142,4 +151,13 @@ void main() {
     await shot('desktop-bmi-light', desk, ThemeMode.light, module: 'bmi');
     addTearDown(t.view.reset);
   });
+}
+
+/// Facing north-east, lying almost flat.
+class _StillPhone extends NativeBridge {
+  const _StillPhone();
+  @override
+  Stream<List<double>> motion(MotionSensor sensor) => Stream.value(
+    sensor == MotionSensor.compass ? [38, 3] : [0.31, 0.52, 9.79],
+  );
 }

@@ -6,12 +6,16 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release signing: create android/key.properties (see docs/BUILD.md).
+// Release signing: tool/create_signing_key.ps1 keeps the key and its password in
+// .omnicalc in your user folder, outside this project. GitHub Actions uses
+// android/key.properties instead (see docs/BUILD.md).
 // Without it the release APK is signed with the debug key, which is fine for
 // trying the app on your own phone but cannot be published.
 val keyProperties = Properties().apply {
-    val f = rootProject.file("key.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
+    listOf(
+        rootProject.file("key.properties"),
+        File(System.getProperty("user.home"), ".omnicalc/key.properties"),
+    ).firstOrNull { it.exists() }?.inputStream()?.use { load(it) }
 }
 val hasReleaseKey = keyProperties.getProperty("storeFile") != null
 
@@ -26,9 +30,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.omnicalc.omnicalc"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        // Never change this after sharing the app: phones would see a different app.
+        applicationId = "io.github.brightslab.omnicalc"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION

@@ -77,21 +77,15 @@ for your own phone, not for publishing.
 
 ### Create your signing key (once)
 
-Run this yourself and choose the password. Keep the file outside OneDrive and
-back it up: **without it you cannot update an app you have shipped.**
+Run this yourself and choose the password when it asks:
 
 ```powershell
-& C:\dev\jdk\bin\keytool.exe -genkeypair -v -keystore C:\dev\omnicalc-release.jks -alias omnicalc -keyalg RSA -keysize 4096 -validity 10000
+powershell -ExecutionPolicy Bypass -File tool\create_signing_key.ps1
 ```
 
-Then create `android\key.properties`. Git ignores it.
-
-```properties
-storeFile=C:/dev/omnicalc-release.jks
-storePassword=your password
-keyAlias=omnicalc
-keyPassword=your password
-```
+The key and its password are saved in `.omnicalc` in your user folder, outside this
+project, OneDrive and GitHub. Back up both files: **without them you cannot update
+an app you have shipped.**
 
 Build again and the APK uses your key. A phone that has the debug-signed app must
 uninstall it first, because Android refuses updates signed with a different key.
@@ -108,8 +102,8 @@ The speech model may take the bundle past Play's size limit for an app's base
 module. Check the current limit; if it is over, move `assets/speech` to an
 install-time asset pack.
 
-Before the first upload, choose your permanent `applicationId` in
-`android/app/build.gradle.kts`. It cannot be changed afterwards.
+The app's permanent ID is `io.github.brightslab.omnicalc`. It cannot be changed
+after the first upload.
 
 ## Web app for iPhones
 
@@ -157,7 +151,7 @@ Secrets and variables, Actions:
 | `ANDROID_KEY_PASSWORD` | Key password |
 
 ```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes('C:\dev\omnicalc-release.jks')) | Set-Clipboard
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\.omnicalc\omnicalc-release.jks")) | Set-Clipboard
 ```
 
 ## Releasing a new version

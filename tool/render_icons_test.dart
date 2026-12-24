@@ -6,56 +6,43 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:omnicalc/design/tokens.dart';
 
-void paintGlyph(Canvas canvas, double s, {double scale = 1}) {
-  canvas
+import 'icon_art.dart';
+
+/// The finished icon with rounded corners, for places that do not add them.
+void paintIcon(Canvas c, double s) {
+  c
     ..save()
-    ..translate(s / 2, s / 2)
-    ..scale(scale)
-    ..translate(-s / 2, -s / 2);
-  void bar(double y) {
-    final r = Radius.circular(s * 0.07);
-    final face = RRect.fromLTRBR(s * 0.25, y, s * 0.75, y + s * 0.14, r);
-    canvas
-      ..drawRRect(
-        RRect.fromLTRBR(s * 0.25, y, s * 0.75, y + s * 0.21, r),
-        Paint()..color = Candy.sun.side,
-      )
-      ..drawRRect(
-        face,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Colors.white, Candy.sun.top],
-          ).createShader(face.outerRect),
-      );
-  }
-
-  bar(s * 0.25);
-  bar(s * 0.51);
-  canvas.restore();
-}
-
-void paintIcon(Canvas canvas, double s) {
-  final r = Radius.circular(s * 0.22);
-  final face = RRect.fromLTRBR(s * .04, s * .03, s * .96, s * .88, r);
-  canvas
-    ..drawRRect(
-      RRect.fromLTRBR(s * .04, s * .1, s * .96, s * .97, r),
-      Paint()..color = Candy.rose.side,
-    )
-    ..drawRRect(
-      face,
-      Paint()..shader = Candy.rose.gradient.createShader(face.outerRect),
+    ..clipRRect(
+      RRect.fromLTRBR(
+        s * .02,
+        s * .02,
+        s * .98,
+        s * .98,
+        Radius.circular(s * .22),
+      ),
     );
-  canvas
-    ..save()
-    ..translate(0, -s * 0.03);
-  paintGlyph(canvas, s);
-  canvas.restore();
+  paintBackground(c, s);
+  paintGlyph(c, s);
+  c.restore();
 }
+
+/// iPhones and some Android phones round the corners themselves.
+void paintSquare(Canvas c, double s) {
+  paintBackground(c, s);
+  paintGlyph(c, s);
+}
+
+/// Android crops an adaptive icon to its middle 72 of 108 parts.
+void Function(Canvas, double) adaptive(void Function(Canvas, double) art) =>
+    (c, s) {
+      c
+        ..save()
+        ..translate(s * .12, s * .13)
+        ..scale(.76);
+      art(c, s);
+      c.restore();
+    };
 
 Future<Uint8List> png(int size, void Function(Canvas, double) paint) async {
   final rec = ui.PictureRecorder();
@@ -107,26 +94,20 @@ void main() {
       ]) {
         File('$res/mipmap-$d/ic_launcher.png')
             .writeAsBytesSync(await png((48 * k).round(), paintIcon));
-        // Adaptive foreground: 108dp canvas, artwork inside the 66dp circle.
-        File('$res/mipmap-$d/ic_launcher_foreground.png').writeAsBytesSync(
-          await png((108 * k).round(), (c, s) => paintGlyph(c, s, scale: 0.95)),
-        );
+        for (final (name, paint) in [
+          ('background', paintBackground),
+          ('foreground', adaptive(paintGlyph)),
+          ('monochrome', adaptive(paintOutline)),
+        ]) {
+          File('$res/mipmap-$d/ic_launcher_$name.png')
+              .writeAsBytesSync(await png((108 * k).round(), paint));
+        }
       }
-      // iPhones round the corners themselves, so these fill the square.
-      void square(Canvas c, double s) {
-        final all = Rect.fromLTWH(0, 0, s, s);
-        c.drawRect(
-          all,
-          Paint()..shader = Candy.rose.gradient.createShader(all),
-        );
-        paintGlyph(c, s, scale: 0.95);
-      }
-
       for (final (name, size, paint) in [
         ('icon-192', 192, paintIcon),
         ('icon-512', 512, paintIcon),
-        ('icon-maskable-512', 512, square),
-        ('apple-touch-icon', 180, square),
+        ('icon-maskable-512', 512, paintSquare),
+        ('apple-touch-icon', 180, paintSquare),
       ]) {
         File('web/icons/$name.png').writeAsBytesSync(await png(size, paint));
       }

@@ -4,6 +4,7 @@
 /// bright gradients readable. test/ui/contrast_test.dart enforces 4.5:1.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/registry/calculator_module.dart';
@@ -255,7 +256,7 @@ ThemeData omniTheme(Brightness brightness) {
   TextStyle style(double size, FontWeight w, {double? height, Color? color}) =>
       TextStyle(
         // Keep the platform's own typeface (Segoe UI, Roboto).
-        fontFamily: base.textTheme.bodyMedium!.fontFamily,
+        fontFamily: kIsWeb ? 'Roboto' : base.textTheme.bodyMedium!.fontFamily,
         fontFamilyFallback: base.textTheme.bodyMedium!.fontFamilyFallback,
         fontSize: size,
         fontWeight: w,

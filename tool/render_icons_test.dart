@@ -1,4 +1,4 @@
-// Draws the app icon and writes every size Windows and Android need.
+// Draws the app icon and writes every size Windows, Android and iPhone need.
 // Run: flutter test tool/render_icons_test.dart
 import 'dart:io';
 import 'dart:typed_data';
@@ -111,6 +111,24 @@ void main() {
         File('$res/mipmap-$d/ic_launcher_foreground.png').writeAsBytesSync(
           await png((108 * k).round(), (c, s) => paintGlyph(c, s, scale: 0.95)),
         );
+      }
+      // iPhones round the corners themselves, so these fill the square.
+      void square(Canvas c, double s) {
+        final all = Rect.fromLTWH(0, 0, s, s);
+        c.drawRect(
+          all,
+          Paint()..shader = Candy.rose.gradient.createShader(all),
+        );
+        paintGlyph(c, s, scale: 0.95);
+      }
+
+      for (final (name, size, paint) in [
+        ('icon-192', 192, paintIcon),
+        ('icon-512', 512, paintIcon),
+        ('icon-maskable-512', 512, square),
+        ('apple-touch-icon', 180, square),
+      ]) {
+        File('web/icons/$name.png').writeAsBytesSync(await png(size, paint));
       }
       File('docs/icon.png').writeAsBytesSync(await png(256, paintIcon));
     });

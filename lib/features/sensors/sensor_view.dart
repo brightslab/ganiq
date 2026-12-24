@@ -27,13 +27,33 @@ class SensorView extends StatefulWidget {
 
 class _SensorViewState extends State<SensorView> {
   StreamSubscription<List<double>>? _readings;
+  bool _started = false;
   bool _any = false;
   bool _failed = false;
+  bool _refused = false;
+  late bool _asking;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _readings ??= AppScope.of(context).native
+    if (_started) return;
+    _started = true;
+    _asking = AppScope.of(context).native.motionNeedsTap;
+    if (!_asking) _listen();
+  }
+
+  Future<void> _allow() async {
+    final ok = await AppScope.of(context).native.allowMotion();
+    if (!mounted) return;
+    setState(() {
+      _asking = !ok;
+      _refused = !ok;
+      if (ok) _listen();
+    });
+  }
+
+  void _listen() {
+    _readings = AppScope.of(context).native
         .motion(widget.sensor)
         .listen(
           (r) => setState(() {
@@ -51,7 +71,29 @@ class _SensorViewState extends State<SensorView> {
   }
 
   @override
-  Widget build(BuildContext context) => _any && !_failed
+  Widget build(BuildContext context) => _asking
+      ? Slab(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _refused
+                    ? 'The sensors are switched off for this site. Close it, open '
+                          'it again and choose Allow.'
+                    : 'Your phone asks before a website can use its sensors. '
+                          'Nothing is sent anywhere.',
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              const SizedBox(height: Space.m),
+              TactileButton(
+                paintwork: Candy.aqua,
+                onPressed: _allow,
+                child: const Text('Turn on sensors'),
+              ),
+            ],
+          ),
+        )
+      : _any && !_failed
       ? widget.builder(context)
       : Slab(
           child: Text(

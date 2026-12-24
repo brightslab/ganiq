@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format/number_formatter.dart';
@@ -14,7 +15,7 @@ const Map<String, String> currencySymbols = {
   'AUD': r'A$',
   'CAD': r'C$',
   'SGD': r'S$',
-  'BDT': '৳',
+  'BDT': kIsWeb ? 'Tk' : '৳', // The web app's font has no taka sign.
   'NPR': 'Rs',
   'LKR': 'Rs',
 };

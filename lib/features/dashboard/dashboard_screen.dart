@@ -103,6 +103,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }) => switch (p) {
     SpeechProblem.cancelled => null,
     SpeechProblem.notHeard => 'Didn’t catch a conversion. $_example.',
+    SpeechProblem.noPermission when kIsWeb =>
+      'The browser isn’t allowed to use the microphone. Allow it for this site '
+          'and turn on Dictation in the phone’s settings.',
+    SpeechProblem.noMicrophone when kIsWeb =>
+      'The microphone isn’t available. Another app may be using it.',
+    SpeechProblem.unavailable when kIsWeb =>
+      'Speech isn’t available in this browser. Tap the search box and use the '
+          'microphone on your keyboard instead.',
     SpeechProblem.noPermission when onPhone =>
       'OmniCalc isn’t allowed to use the microphone. Tap the microphone and '
           'choose Allow, or turn it on in the phone’s Settings, under Apps, '

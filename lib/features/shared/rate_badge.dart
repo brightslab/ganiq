@@ -22,7 +22,9 @@ class RateBadge extends StatelessWidget {
   final bool bundled;
   final bool stale;
   final bool refreshing;
-  final VoidCallback onRefresh;
+
+  /// Null when there is nothing newer to fetch.
+  final VoidCallback? onRefresh;
   final String? error;
   final String? note;
   final bool dateOnly;
@@ -71,6 +73,8 @@ class RateBadge extends StatelessWidget {
                     child: CircularProgressIndicator(strokeWidth: 3),
                   ),
                 )
+              : onRefresh == null
+              ? const SizedBox.shrink()
               : SlabIconButton(
                   icon: Icons.refresh_rounded,
                   label: 'Update rates',

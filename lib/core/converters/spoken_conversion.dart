@@ -211,7 +211,7 @@ List<String> spokenTokens(String raw) {
       .replaceAll('½', ' 1/2')
       .replaceAll('°', ' ')
       .replaceAll("what's", 'whats')
-      .replaceAll(RegExp(r'(?<=\d),(?=\d)'), '')
+      .replaceAllMapped(RegExp(r'(\d),(?=\d)'), (m) => m[1]!)
       // 5'10" is feet and inches.
       .replaceAllMapped(
         RegExp(
@@ -223,7 +223,7 @@ List<String> spokenTokens(String raw) {
       )
       .replaceAll(RegExp(r'[?!,;:]|\.(?!\d)'), ' ')
       .replaceAll('=', ' = ')
-      .replaceAll(RegExp(r'(?<=[a-z0-9])-(?=[a-z])'), ' ')
+      .replaceAllMapped(RegExp(r'([a-z0-9])-(?=[a-z])'), (m) => '${m[1]} ')
       .replaceAllMapped(RegExp(r'''(\d)([a-z"'])'''), (m) {
         // Keeps m2 and ft3 whole, splits 5km.
         return '${m[1]} ${m[2]}';

@@ -8,6 +8,7 @@ import 'package:omnicalc/data/repositories/custom_unit_repository.dart';
 import 'package:omnicalc/data/repositories/fx_repository.dart';
 import 'package:omnicalc/data/repositories/history_repository.dart';
 import 'package:omnicalc/data/repositories/settings_repository.dart';
+import 'package:omnicalc/data/storage/file_store.dart';
 import 'package:omnicalc/data/storage/key_value_store.dart';
 
 String reply({Object? rates, String result = 'success'}) => jsonEncode({

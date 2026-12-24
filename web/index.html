@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <title>OmniCalc</title>
+  <meta name="description" content="Everyday, loan, investment and unit calculators in one place. Works offline.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#d9effa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#07141a" media="(prefers-color-scheme: dark)">
+  <!-- Opens full screen from the iPhone Home Screen. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="OmniCalc">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #d9effa; color: #10242e;
+      font: 16px/1.4 -apple-system, system-ui, sans-serif; }
+    @media (prefers-color-scheme: dark) { html, body { background: #07141a; color: #eaf7fb; } }
+    #loading { position: fixed; inset: 0; display: grid; place-content: center;
+      justify-items: center; gap: 12px; }
+    #loading img { width: 96px; height: 96px; }
+  </style>
+  <script src="bridge.js"></script>
+</head>
+<body>
+  <div id="loading">
+    <img src="icons/icon-192.png" alt="">
+    <div id="loading-text" role="status">Opening OmniCalc…</div>
+  </div>
+  <noscript>OmniCalc needs JavaScript.</noscript>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

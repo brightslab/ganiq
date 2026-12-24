@@ -19,6 +19,10 @@ miles” or “100 dollars in rupees”. Typing the same words works too. It
 runs offline with Whisper, a speech recognition model, on Windows and on phones
 with a 64-bit ARM processor.
 
+**On an iPhone:** the web app has the same calculators, compass and level. Open its
+address in Safari, tap Share, then Add to Home Screen. After that it also opens
+without internet. See [publishing the web app](docs/BUILD.md#web-app-for-iphones).
+
 ## Run it
 
 ```powershell

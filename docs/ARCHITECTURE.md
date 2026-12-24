@@ -94,6 +94,18 @@ build without the model, opens the phone's own speech app instead.
 A PC without AVX2, or a build without the model, uses the recogniser that comes
 with Windows, limited to the sentences in `speech_grammar.dart`.
 
+## In a browser
+
+The web app is the same code. Only `lib/data/platform/platform_web.dart`,
+`lib/data/net/http_text_web.dart` and `web/bridge.js` are its own:
+
+- Settings and history are in the site's own storage, on that device.
+- Speech uses the browser's recogniser, which on an iPhone is Apple's.
+- iPhones ask before a site may use the compass and tilt sensors.
+- `sw.js` keeps the whole app on the device. A new version downloads in the
+  background and is used the next time the app opens.
+- Fonts and the drawing engine come from the site itself.
+
 ## Phone sensors
 
 `MotionSensors.kt` streams readings to `NativeBridge.motion` while the compass or
@@ -111,7 +123,7 @@ implausible reply never replaces the saved rates.
 |---|---|---|
 | Currency | open.er-api.com | Daily, when the app opens |
 | Gold, silver | gold-api.com | Every 6 hours, when the app opens |
-| Fund prices | Association of Mutual Funds in India | When the fund screen opens and prices are over 40 hours old |
+| Fund prices | Association of Mutual Funds in India | When the fund screen opens and prices are over 40 hours old. Web app: when it is published |
 | Bank rates | The banks' websites, `lib/data/bank_rates.dart` | With each app release |
 
 Fund history up to the build date is in `assets/data/funds.json`. Later month

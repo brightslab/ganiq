@@ -10,7 +10,8 @@ the GitHub workflow are written but have not been run either.
 | Check | Result |
 |---|---|
 | Static analysis | 0 issues |
-| Automated tests | 268 of 268 pass |
+| Automated tests | 269 of 269 pass |
+| Web app | Calculation tests (189) pass as JavaScript; screens checked in a Chromium browser at iPhone size; **not tested on an iPhone** |
 | Windows release app | Built, started, closed cleanly |
 | Android APK | Built; signature and 16 KB alignment verified |
 | Speech on Windows | Whisper tested on synthetic voices; **real voices not measured** |
@@ -116,6 +117,9 @@ from plain noise.
   you leave the app. Recognition is offline and no audio is saved. Android phones
   that cannot run Whisper use the phone's speech app, which may send audio to its
   maker, such as Google.
+- **Web app:** speech goes to the browser's maker, which on an iPhone is Apple,
+  unless the phone recognises it itself. Safari may clear a site's saved settings
+  after seven days without a visit; adding the app to the Home Screen avoids that.
 - **Input:** the keypad uses a fixed grammar with limits on length, nesting and
   number size. Nothing is ever executed as code.
 - **Storage:** private app folder, written so that a crash keeps the last good
@@ -161,7 +165,7 @@ from plain noise.
 - Speech covers unit and currency conversions, gold and silver, in English.
 - The compass shows magnetic north. Phone sensors vary, so use a real spirit level
   for building work.
-- English only, and no iOS, macOS or web build.
+- English only. iPhones use the web app; there is no App Store version.
 - One rate change and one one-time part-payment per loan, plus monthly and yearly
   extras.
 - No tax rules, exit loads or expense ratios.

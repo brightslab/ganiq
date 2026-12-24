@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/services.dart';
@@ -26,6 +27,10 @@ final compareFunds = CalculatorModule.custom(
   screen: (l) => FundsScreen(launch: l),
 );
 
+/// The price service refuses browsers, so the web app shows the prices it was
+/// published with. `tool/update_funds.py` refreshes them before publishing.
+const _canUpdate = !kIsWeb;
+
 class FundsScreen extends StatefulWidget {
   const FundsScreen({super.key, required this.launch});
   final ModuleLaunch launch;
@@ -46,7 +51,9 @@ class _FundsScreenState extends State<FundsScreen> {
     final s = AppScope.of(context);
     unawaited(
       s.funds.load().then((_) {
-        if (s.settings.autoRefreshRates && s.funds.isStale) s.funds.refresh();
+        if (_canUpdate && s.settings.autoRefreshRates && s.funds.isStale) {
+          s.funds.refresh();
+        }
       }),
     );
   }
@@ -76,7 +83,7 @@ class _FundsScreenState extends State<FundsScreen> {
             refreshing: funds.refreshing,
             error: funds.error,
             staleText: 'Prices are published each working evening',
-            onRefresh: funds.refresh,
+            onRefresh: _canUpdate ? funds.refresh : null,
           ),
         );
       },

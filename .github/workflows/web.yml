@@ -1,0 +1,50 @@
+# Publishes the web app for iPhones to GitHub Pages: after each push to main,
+# and once a day with new mutual fund prices.
+# First set Settings, Pages, Source to "GitHub Actions".
+name: Web app
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '45 19 * * *' # 01:15 in India, after the day's prices are out.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: web
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.50.4
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - name: Update fund prices
+        run: python3 tool/update_funds.py || echo "::warning::Fund prices were not updated. The site keeps the prices in the repository."
+      - run: flutter test
+      - run: python3 tool/build_web.py --base "/${GITHUB_REPOSITORY#*/}/" --out "$RUNNER_TEMP/site"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      - name: Look for changed bank pages
+        run: python3 tool/check_bank_rates.py || echo "::warning::Some bank pages have changed or could not be read. See above, then update lib/data/bank_rates.dart."

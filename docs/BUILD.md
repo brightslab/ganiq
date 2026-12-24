@@ -111,6 +111,30 @@ install-time asset pack.
 Before the first upload, choose your permanent `applicationId` in
 `android/app/build.gradle.kts`. It cannot be changed afterwards.
 
+## Web app for iPhones
+
+```powershell
+python tool\update_funds.py
+python tool\build_web.py
+```
+
+The first command refreshes the mutual fund prices, which browsers cannot
+download themselves. The second creates `dist\web`, about 19 MB. Any host that
+serves plain files over **https** will do; Safari blocks the microphone and
+sensors without it. If the app is not at the top of the site, name its folder:
+`--base /omnicalc/`.
+
+`.github/workflows/web.yml` publishes to GitHub Pages after every push to `main`
+and once a day with new fund prices. Turn it on under Settings, Pages, by choosing
+GitHub Actions as the source. GitHub pauses daily jobs after 60 days without a
+push; it emails you first.
+
+To try it on this PC:
+
+```powershell
+python -m http.server 8791 --directory dist\web
+```
+
 ## GitHub Actions
 
 `.github/workflows/build.yml` tests every push to `main` and every pull request,

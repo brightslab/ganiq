@@ -1,8 +1,7 @@
 /// The one list to edit when adding a calculator.
 library;
 
-import 'dart:io';
-
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/registry/calculator_module.dart';
@@ -17,6 +16,12 @@ import 'metals/metals_screen.dart';
 import 'sensors/compass_screen.dart';
 import 'sensors/level_screen.dart';
 import 'standard/standard_screen.dart';
+
+/// Includes iPhones and Android phones that open the web app.
+bool get _isPhone => const {
+  TargetPlatform.android,
+  TargetPlatform.iOS,
+}.contains(defaultTargetPlatform);
 
 /// The compass and the level need a phone's sensors, so PCs leave them out.
 CalculatorRegistry buildRegistry({bool? onPhone}) => CalculatorRegistry([
@@ -40,7 +45,7 @@ CalculatorRegistry buildRegistry({bool? onPhone}) => CalculatorRegistry([
   ),
   metalsModule,
   ...everydayModules,
-  if (onPhone ?? Platform.isAndroid) ...[compassModule, levelModule],
+  if (onPhone ?? _isPhone) ...[compassModule, levelModule],
   ...converterModules,
   ...investmentModules,
   compareDeposits,

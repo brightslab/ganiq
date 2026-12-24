@@ -51,7 +51,15 @@ Future<AppServices> pump(
 }
 
 class FakeSpeech extends NativeBridge {
-  const FakeSpeech(this.outcome, {this.readings = const {}});
+  const FakeSpeech(
+    this.outcome, {
+    this.readings = const {},
+    this.motionNeedsTap = false,
+  });
+  @override
+  final bool motionNeedsTap;
+  @override
+  Future<bool> allowMotion() async => true;
   final SpeechOutcome outcome;
   final Map<MotionSensor, Stream<List<double>>> readings;
   @override
@@ -342,6 +350,26 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('0.0°'), findsOneWidget);
     expect(find.text('Set this as zero'), findsNothing);
+  });
+
+  testWidgets('an iPhone browser asks before using the sensors', (t) async {
+    final s = await pump(
+      t,
+      const Size(360, 720),
+      native: FakeSpeech(
+        const SpeechOutcome.heard([]),
+        motionNeedsTap: true,
+        readings: {
+          MotionSensor.compass: Stream.value([180, 3]),
+        },
+      ),
+    );
+    openModule(t.element(find.byType(AppShell)), s.registry.find('compass')!);
+    await t.pumpAndSettle();
+    expect(find.text('180° S'), findsNothing);
+    await t.tap(find.text('Turn on sensors'));
+    await t.pumpAndSettle();
+    expect(find.text('180° S'), findsOneWidget);
   });
 
   testWidgets('a phone without the sensors says so', (t) async {

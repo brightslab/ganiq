@@ -23,12 +23,9 @@ env:
   FLUTTER_VERSION: 3.50.4
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - name: Install Flutter
@@ -44,7 +41,17 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/site
-      - id: deploy
-        uses: actions/deploy-pages@v5
       - name: Look for changed bank pages
         run: python3 tool/check_bank_rates.py || echo "::warning::Some bank pages have changed or could not be read. See above, then update lib/data/bank_rates.dart."
+
+  # Its own job, so that GitHub has registered the files before they are asked for.
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,111 @@
+// Renders key screens to docs/screenshots with real fonts.
+// Run: flutter test tool/screenshots_test.dart
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:omnicalc/app/navigation.dart';
+import 'package:omnicalc/app/omni_app.dart';
+import 'package:omnicalc/app/services.dart';
+import 'package:omnicalc/data/storage/key_value_store.dart';
+import 'package:omnicalc/features/modules.dart';
+
+import '../test/flutter_test_config.dart';
+
+void main() {
+  testWidgets('screenshots', (t) async {
+    await t.runAsync(loadAppFonts);
+    final only = Platform.environment['SHOT'];
+    Directory('docs/screenshots').createSync(recursive: true);
+    Future<void> shot(
+      String name,
+      Size size,
+      ThemeMode mode, {
+      String? module,
+      String? tab,
+      Map<String, Object?>? inputs,
+      double scroll = 0,
+    }) async {
+      if (only != null && !name.contains(only)) return;
+      t.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      final s = AppServices(
+        store: MemoryStore(),
+        registry: buildRegistry(),
+        clock: () => DateTime(2026, 12, 24, 10),
+      );
+      s.settings.themeMode = mode;
+      final key = GlobalKey();
+      await t.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: OmniApp(key: UniqueKey(), services: s),
+        ),
+      );
+      await t.pumpAndSettle();
+      if (tab != null) {
+        await t.tap(find.text(tab).last);
+        await t.pumpAndSettle();
+      }
+      if (module != null) {
+        // ignore: unawaited_futures
+        openModule(
+          t.element(find.byType(AppShell)),
+          s.registry.find(module)!,
+          restored: inputs,
+        );
+        await t.pumpAndSettle();
+      }
+      if (scroll != 0) {
+        await t.drag(
+          find.byType(Scrollable).last,
+          Offset(0, -scroll),
+          warnIfMissed: false,
+        );
+        await t.pumpAndSettle();
+      }
+      final box =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      await t.runAsync(() async {
+        final img = await box.toImage();
+        final png = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('docs/screenshots/$name.png')
+            .writeAsBytesSync(png!.buffer.asUint8List());
+      });
+    }
+
+    const phone = Size(400, 860);
+    const desk = Size(1280, 820);
+    await shot('desktop-home-light', desk, ThemeMode.light);
+    await shot(
+      'desktop-loan-dark',
+      desk,
+      ThemeMode.dark,
+      module: 'home_loan',
+      inputs: {'prepay': true, 'lump': '500000'},
+    );
+    await shot('phone-home-dark', phone, ThemeMode.dark);
+    await shot('phone-keypad-light', phone, ThemeMode.light, tab: 'Keypad');
+    await shot(
+      'phone-scientific-dark',
+      phone,
+      ThemeMode.dark,
+      module: 'scientific',
+      inputs: {'expression': '2×sin(30)+√(16'},
+    );
+    await shot('phone-sip-light', phone, ThemeMode.light, module: 'sip');
+    await shot('phone-area-light', phone, ThemeMode.light, module: 'area');
+    await shot(
+      'phone-currency-dark',
+      phone,
+      ThemeMode.dark,
+      module: 'currency',
+      inputs: {'fees': true},
+    );
+    await shot('desktop-bmi-light', desk, ThemeMode.light, module: 'bmi');
+    addTearDown(t.view.reset);
+  });
+}

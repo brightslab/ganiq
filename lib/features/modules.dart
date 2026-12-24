@@ -1,0 +1,37 @@
+/// The one list to edit when adding a calculator.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../core/registry/calculator_module.dart';
+import '../core/registry/calculator_registry.dart';
+import 'converters/converter_modules.dart';
+import 'everyday/everyday_modules.dart';
+import 'investments/investment_modules.dart';
+import 'loans/loan_modules.dart';
+import 'standard/standard_screen.dart';
+
+CalculatorRegistry buildRegistry() => CalculatorRegistry([
+  CalculatorModule.custom(
+    id: 'standard',
+    title: 'Calculator',
+    subtitle: 'Everyday sums with memory',
+    category: CalcCategory.everyday,
+    icon: Icons.calculate_rounded,
+    keywords: const ['basic', 'standard', 'add', 'multiply', 'memory'],
+    screen: (l) => StandardScreen(launch: l),
+  ),
+  CalculatorModule.custom(
+    id: 'scientific',
+    title: 'Scientific',
+    subtitle: 'Trig, logs, powers and roots',
+    category: CalcCategory.everyday,
+    icon: Icons.functions_rounded,
+    keywords: const ['sin', 'cos', 'tan', 'log', 'exponent', 'factorial'],
+    screen: (l) => StandardScreen(launch: l, scientific: true),
+  ),
+  ...everydayModules,
+  ...converterModules,
+  ...investmentModules,
+  ...loanModules,
+]);

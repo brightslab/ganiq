@@ -1,0 +1,93 @@
+/// App-wide services, created once in main and read through [AppScope].
+library;
+
+import 'package:flutter/widgets.dart';
+
+import '../core/converters/catalog.dart';
+import '../core/converters/unit.dart';
+import '../core/format/number_formatter.dart';
+import '../core/registry/calculator_registry.dart';
+import '../data/platform/native_bridge.dart';
+import '../data/repositories/custom_unit_repository.dart';
+import '../data/repositories/fx_repository.dart';
+import '../data/repositories/history_repository.dart';
+import '../data/repositories/settings_repository.dart';
+import '../data/storage/key_value_store.dart';
+
+class AppServices {
+  AppServices({
+    required KeyValueStore store,
+    required this.registry,
+    FxFetcher? fxFetcher,
+    DateTime Function()? clock,
+    this.native = const NativeBridge(),
+  }) : units = buildUnitRegistry(),
+       settings = SettingsRepository(store),
+       history = HistoryRepository(store),
+       favorites = FavoritesRepository(store),
+       fx = FxRepository(store, fetcher: fxFetcher, clock: clock),
+       now = clock ?? DateTime.now {
+    customUnits = CustomUnitRepository(store, units);
+  }
+
+  final CalculatorRegistry registry;
+  final UnitRegistry units;
+  final SettingsRepository settings;
+  final HistoryRepository history;
+  final FavoritesRepository favorites;
+  final FxRepository fx;
+  final NativeBridge native;
+  final DateTime Function() now;
+  late final CustomUnitRepository customUnits;
+
+  Future<void> load() => Future.wait([
+    settings.load(),
+    history.load(),
+    favorites.load(),
+    customUnits.load(),
+    fx.load(),
+  ]);
+
+  DateTime get today {
+    final n = now();
+    return DateTime.utc(n.year, n.month, n.day);
+  }
+
+  Future<void> remember(
+    String moduleId,
+    String summary,
+    Map<String, Object?> inputs,
+  ) async {
+    if (!settings.keepHistory) return;
+    await history.add(
+      HistoryEntry(
+        moduleId: moduleId,
+        summary: summary,
+        inputs: inputs,
+        at: now(),
+      ),
+    );
+  }
+}
+
+class AppScope extends InheritedWidget {
+  const AppScope({
+    super.key,
+    required this.services,
+    required this.formatter,
+    required super.child,
+  });
+  final AppServices services;
+  final NumberFormatter formatter;
+
+  static AppServices of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppScope>()!.services;
+
+  static NumberFormatter formatterOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppScope>()!.formatter;
+
+  @override
+  bool updateShouldNotify(AppScope old) =>
+      formatter.currencySymbol != old.formatter.currencySymbol ||
+      formatter.grouping != old.formatter.grouping;
+}

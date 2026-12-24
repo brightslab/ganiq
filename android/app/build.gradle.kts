@@ -31,7 +31,7 @@ android {
 
     defaultConfig {
         // Never change this after sharing the app: phones would see a different app.
-        applicationId = "io.github.brightslab.omnicalc"
+        applicationId = "io.github.brightslab.ganiq"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION

@@ -58,3 +58,12 @@ class FileStore implements KeyValueStore {
         // A full or read-only disk must not break calculating.
       });
 }
+
+/// Keeps settings and history when the app's folder gets a new name.
+Future<void> adoptOldFolder(Directory old, Directory now) async {
+  try {
+    if (!await now.exists() && await old.exists()) await old.rename(now.path);
+  } on FileSystemException {
+    // In use or read-only: start fresh and leave the old folder as it was.
+  }
+}

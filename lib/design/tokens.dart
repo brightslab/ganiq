@@ -1,4 +1,4 @@
-/// OmniCalc design tokens: candy-coloured slabs lit from the top left.
+/// Ganiq design tokens: candy-coloured slabs lit from the top left.
 ///
 /// Every coloured face carries dark ink rather than white text, which keeps
 /// bright gradients readable. test/ui/contrast_test.dart enforces 4.5:1.

@@ -112,9 +112,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       'Speech isn’t available in this browser. Tap the search box and use the '
           'microphone on your keyboard instead.',
     SpeechProblem.noPermission when onPhone =>
-      'OmniCalc isn’t allowed to use the microphone. Tap the microphone and '
+      'Ganiq isn’t allowed to use the microphone. Tap the microphone and '
           'choose Allow, or turn it on in the phone’s Settings, under Apps, '
-          'OmniCalc, Permissions.',
+          'Ganiq, Permissions.',
     SpeechProblem.noMicrophone when onPhone =>
       'The microphone isn’t available. Another app may be using it, such as a '
           'phone call.',
@@ -174,7 +174,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(height: Space.l),
                 Semantics(
                   header: true,
-                  child: Text('OmniCalc', style: t.headlineMedium),
+                  child: Text('Ganiq', style: t.headlineMedium),
                 ),
                 const SizedBox(height: Space.m),
                 ConstrainedBox(

@@ -1,4 +1,4 @@
-# OmniCalc
+# Ganiq
 
 An offline-first, all-in-one calculator for Windows and Android, built from one
 Flutter codebase: 34 calculators, plus a compass and level on phones, a 3D slab interface, exact decimal maths, and

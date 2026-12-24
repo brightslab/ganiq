@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "OmniCalc" "\0"
-            VALUE "FileDescription", "OmniCalc" "\0"
+            VALUE "CompanyName", "Ganiq" "\0"
+            VALUE "FileDescription", "Ganiq" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "omnicalc" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 OmniCalc. All rights reserved." "\0"
-            VALUE "OriginalFilename", "OmniCalc.exe" "\0"
-            VALUE "ProductName", "OmniCalc" "\0"
+            VALUE "InternalName", "ganiq" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Ganiq. All rights reserved." "\0"
+            VALUE "OriginalFilename", "Ganiq.exe" "\0"
+            VALUE "ProductName", "Ganiq" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

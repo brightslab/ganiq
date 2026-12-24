@@ -43,7 +43,7 @@ try {
   $env:OMNICALC_KEY_PASSWORD = $plain
   $ErrorActionPreference = 'Continue' # keytool reports progress as if it were an error.
   & $keytool -genkeypair -keystore $key -storetype PKCS12 -alias omnicalc -keyalg RSA -keysize 4096 `
-    -validity 10000 -dname 'CN=OmniCalc' -storepass:env OMNICALC_KEY_PASSWORD 2>$null
+    -validity 10000 -dname 'CN=Ganiq' -storepass:env OMNICALC_KEY_PASSWORD 2>$null
   $ErrorActionPreference = 'Stop'
   if ($LASTEXITCODE -ne 0 -or -not (Test-Path $key)) { throw 'The key could not be created' }
 } finally {

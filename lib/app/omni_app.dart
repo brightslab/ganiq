@@ -28,7 +28,7 @@ class OmniApp extends StatelessWidget {
         haptics: services.settings.haptics,
         reduceMotion: services.settings.reduceMotion,
         child: MaterialApp(
-          title: 'OmniCalc',
+          title: 'Ganiq',
           debugShowCheckedModeBanner: false,
           theme: _light,
           darkTheme: _dark,

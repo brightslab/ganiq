@@ -17,7 +17,7 @@ _flutter.loader.load({
   },
 }).catch(() => {
   document.getElementById('loading-text').textContent =
-    'OmniCalc could not open. Check your connection and reload.';
+    'Ganiq could not open. Check your connection and reload.';
 });
 
 // Keeps a copy on the phone, so the app opens without internet.

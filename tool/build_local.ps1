@@ -1,5 +1,5 @@
 <#
-  Builds OmniCalc outside this folder and copies the results to dist\.
+  Builds Ganiq outside this folder and copies the results to dist\.
 
   Flutter and Gradle create thousands of temporary files. Building in a
   mirror keeps them out of OneDrive, which can lock files mid-build.
@@ -9,7 +9,7 @@
 #>
 param(
   [ValidateSet('windows', 'apk', 'appbundle')] [string]$Target = 'windows',
-  [string]$WorkDir = (Join-Path $env:SystemDrive "\dev\build\omnicalc-$Target")
+  [string]$WorkDir = (Join-Path $env:SystemDrive "\dev\build\ganiq-$Target")
 )
 $ErrorActionPreference = 'Stop'
 $source = Split-Path $PSScriptRoot -Parent
@@ -42,13 +42,13 @@ New-Item -ItemType Directory -Force $dist | Out-Null
 switch ($Target) {
   'windows' {
     $release = Join-Path $WorkDir 'build\windows\x64\runner\Release'
-    Compress-Archive "$release\*" (Join-Path $dist 'OmniCalc-windows-portable.zip') -Force
-    $out = Join-Path $dist 'OmniCalc-windows'
+    Compress-Archive "$release\*" (Join-Path $dist 'Ganiq-windows-portable.zip') -Force
+    $out = Join-Path $dist 'Ganiq-windows'
     robocopy $release $out /MIR /R:2 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
-    if ($LASTEXITCODE -ge 8) { throw 'Copying the app failed. Is OmniCalc still open?' }
+    if ($LASTEXITCODE -ge 8) { throw 'Copying the app failed. Is Ganiq still open?' }
   }
-  'apk' { Copy-Item (Join-Path $WorkDir 'build\app\outputs\flutter-apk\app-release.apk') (Join-Path $dist 'OmniCalc.apk') -Force }
-  'appbundle' { Copy-Item (Join-Path $WorkDir 'build\app\outputs\bundle\release\app-release.aab') (Join-Path $dist 'OmniCalc.aab') -Force }
+  'apk' { Copy-Item (Join-Path $WorkDir 'build\app\outputs\flutter-apk\app-release.apk') (Join-Path $dist 'Ganiq.apk') -Force }
+  'appbundle' { Copy-Item (Join-Path $WorkDir 'build\app\outputs\bundle\release\app-release.aab') (Join-Path $dist 'Ganiq.aab') -Force }
 }
 Get-ChildItem $dist | Select-Object Name, Length
 exit 0

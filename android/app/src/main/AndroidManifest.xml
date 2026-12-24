@@ -7,7 +7,7 @@
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false"/>
     <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false"/>
     <application
-        android:label="OmniCalc"
+        android:label="Ganiq"
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:name="${applicationName}"

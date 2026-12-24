@@ -151,7 +151,7 @@ class CalcResult {
 
   /// Plain text for the copy and share actions.
   String toShareText(String title, NumberFormatter f, {String? disclaimer}) => [
-    'OmniCalc · $title',
+    'Ganiq · $title',
     summary(f),
     ?caption,
     for (final r in rows) '${r.label}: ${r.value.format(f)}',

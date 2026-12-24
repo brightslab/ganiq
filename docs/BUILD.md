@@ -1,4 +1,4 @@
-# Building OmniCalc
+# Building Ganiq
 
 ## What you need
 
@@ -33,7 +33,7 @@ Windows or the phone.
 powershell -ExecutionPolicy Bypass -File tool\build_local.ps1 -Target windows
 ```
 
-This creates `dist\OmniCalc-windows\OmniCalc.exe` and a portable zip. The .exe
+This creates `dist\Ganiq-windows\Ganiq.exe` and a portable zip. The .exe
 needs the files beside it, so share the zip, not the .exe alone. The script
 builds in `C:\dev\build` because OneDrive can lock files during a build. In a
 folder outside OneDrive, plain `flutter build windows --release` works too.
@@ -41,15 +41,15 @@ folder outside OneDrive, plain `flutter build windows --release` works too.
 **Single-file installer.** Install [Inno Setup 6](https://jrsoftware.org/isinfo.php), then:
 
 ```powershell
-& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DSourceDir=..\dist\OmniCalc-windows" installer\omnicalc.iss
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DSourceDir=..\dist\Ganiq-windows" installer\ganiq.iss
 ```
 
-This creates `dist\OmniCalc-Setup.exe`, which installs without administrator
+This creates `dist\Ganiq-Setup.exe`, which installs without administrator
 rights. GitHub Actions builds the same installer for you.
 
 **SmartScreen and signing.** The app is unsigned, so on other PCs Windows may
 show "Windows protected your PC". People can choose More info, then Run anyway.
-To avoid that, sign both `OmniCalc.exe` and the installer:
+To avoid that, sign both `Ganiq.exe` and the installer:
 
 - **Azure Artifact Signing** (formerly Trusted Signing) is usually the cheapest
   route and works in CI. Availability depends on your country.
@@ -61,7 +61,7 @@ Signing shows your name as publisher, but SmartScreen may still warn until the
 app has built up a reputation. With a certificate installed:
 
 ```powershell
-signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /a dist\OmniCalc-windows\OmniCalc.exe
+signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /a dist\Ganiq-windows\Ganiq.exe
 ```
 
 ## Android .apk
@@ -71,7 +71,7 @@ powershell -ExecutionPolicy Bypass -File tool\build_local.ps1 -Target apk
 ```
 
 This first builds Whisper for phones (`tool\build_whisper_android.ps1`), then
-creates `dist\OmniCalc.apk` for 32-bit ARM, 64-bit ARM and x86-64, Android 7.0 or
+creates `dist\Ganiq.apk` for 32-bit ARM, 64-bit ARM and x86-64, Android 7.0 or
 later. It is about 240 MB, mostly the speech model. Until you add a key it is signed with this PC's **debug key**: fine
 for your own phone, not for publishing.
 
@@ -102,7 +102,7 @@ The speech model may take the bundle past Play's size limit for an app's base
 module. Check the current limit; if it is over, move `assets/speech` to an
 install-time asset pack.
 
-The app's permanent ID is `io.github.brightslab.omnicalc`. It cannot be changed
+The app's permanent ID is `io.github.brightslab.ganiq`. It cannot be changed
 after the first upload.
 
 ## Web app for iPhones
@@ -116,7 +116,7 @@ The first command refreshes the mutual fund prices, which browsers cannot
 download themselves. The second creates `dist\web`, about 13 MB. Any host that
 serves plain files over **https** will do; Safari blocks the microphone and
 sensors without it. If the app is not at the top of the site, name its folder:
-`--base /omnicalc/`.
+`--base /ganiq/`.
 
 `.github/workflows/web.yml` publishes to GitHub Pages after every push to `main`
 and once a day with new fund prices. Turn it on under Settings, Pages, by choosing
@@ -134,8 +134,8 @@ python -m http.server 8791 --directory dist\web
 `.github/workflows/build.yml` tests every push to `main` and every pull request,
 then builds:
 
-- `OmniCalc-windows`: installer and portable zip
-- `OmniCalc-android`: `.apk` and `.aab`
+- `Ganiq-windows`: installer and portable zip
+- `Ganiq-android`: `.apk` and `.aab`
 
 Download them from the run's Artifacts section. Pushing a tag such as `v1.0.0`
 also creates a draft release with the files attached.

@@ -1,6 +1,6 @@
 """Builds the web app for iPhones and other browsers into dist/web.
 
-Usage: python tool/build_web.py [--base /omnicalc/] [--work FOLDER]
+Usage: python tool/build_web.py [--base /ganiq/] [--work FOLDER]
 --base is the folder of the site the app is served from.
 """
 import argparse, hashlib, json, os, shutil, subprocess, sys

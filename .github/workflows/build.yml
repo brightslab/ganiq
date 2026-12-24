@@ -1,4 +1,4 @@
-# Tests OmniCalc, then builds the Windows .exe and the Android .apk.
+# Tests Ganiq, then builds the Windows .exe and the Android .apk.
 # Runs on every push and pull request. Pushing a tag such as v1.0.0 also
 # creates a draft GitHub release with the files attached.
 name: Build
@@ -65,15 +65,15 @@ jobs:
           $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([\d.]+)').Matches[0].Groups[1].Value
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
-          & $iscc "/DAppVersion=$version" installer\omnicalc.iss
+          & $iscc "/DAppVersion=$version" installer\ganiq.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Compress-Archive build\windows\x64\runner\Release\* dist\OmniCalc-windows-portable.zip
+          Compress-Archive build\windows\x64\runner\Release\* dist\Ganiq-windows-portable.zip
       - uses: actions/upload-artifact@v7
         with:
-          name: OmniCalc-windows
+          name: Ganiq-windows
           path: |
-            dist/OmniCalc-Setup.exe
-            dist/OmniCalc-windows-portable.zip
+            dist/Ganiq-Setup.exe
+            dist/Ganiq-windows-portable.zip
           if-no-files-found: error
 
   android:
@@ -124,14 +124,14 @@ jobs:
       - name: Collect files
         run: |
           mkdir -p dist
-          cp build/app/outputs/flutter-apk/app-release.apk dist/OmniCalc.apk
-          cp build/app/outputs/bundle/release/app-release.aab dist/OmniCalc.aab
+          cp build/app/outputs/flutter-apk/app-release.apk dist/Ganiq.apk
+          cp build/app/outputs/bundle/release/app-release.aab dist/Ganiq.aab
       - name: Remove signing files
         if: always()
         run: rm -f android/release.jks android/key.properties
       - uses: actions/upload-artifact@v7
         with:
-          name: OmniCalc-android
+          name: Ganiq-android
           path: dist/*
           if-no-files-found: error
 

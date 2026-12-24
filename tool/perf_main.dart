@@ -1,6 +1,6 @@
 // Drives the real app and records frame times.
 //   flutter build windows --profile -t tool/perf_main.dart
-//   OmniCalc.exe   (writes %TEMP%\omnicalc_perf.txt, then exits)
+//   Ganiq.exe   (writes %TEMP%\omnicalc_perf.txt, then exits)
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui';

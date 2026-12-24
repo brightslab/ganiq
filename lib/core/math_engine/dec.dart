@@ -1,4 +1,4 @@
-/// Arbitrary-precision base-10 number used by every formula in OmniCalc.
+/// Arbitrary-precision base-10 number used by every formula in Ganiq.
 ///
 /// The value is `unscaled × 10^-scale`, so decimal literals such as 0.1 are
 /// exact. Results are kept to [precision] significant digits (half-even),

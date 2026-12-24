@@ -23,7 +23,13 @@ Future<Directory> _dataDirectory() async {
       Platform.environment['APPDATA'] ??
       Platform.environment['HOME'] ??
       Directory.systemTemp.path;
-  return Directory('$base${Platform.pathSeparator}OmniCalc');
+  final here = Directory('$base${Platform.pathSeparator}Ganiq');
+  // The app was called OmniCalc before version 1.2.
+  await adoptOldFolder(
+    Directory('$base${Platform.pathSeparator}OmniCalc'),
+    here,
+  );
+  return here;
 }
 
 Future<ByteData> siteFile(String path) => throw UnsupportedError('Web only');

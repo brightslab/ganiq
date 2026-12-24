@@ -24,6 +24,18 @@ void main() {
     setUp(() => dir = Directory.systemTemp.createTempSync('omnicalc_test'));
     tearDown(() => dir.deleteSync(recursive: true));
 
+    test('settings follow the app to its new name, once', () async {
+      final old = Directory('${dir.path}/OmniCalc');
+      final now = Directory('${dir.path}/Ganiq');
+      await FileStore(old).write('settings', {'theme': 'dark'});
+      await adoptOldFolder(old, now);
+      expect(await FileStore(now).read('settings'), {'theme': 'dark'});
+      expect(old.existsSync(), isFalse);
+      await FileStore(old).write('settings', {'theme': 'light'});
+      await adoptOldFolder(old, now);
+      expect(await FileStore(now).read('settings'), {'theme': 'dark'});
+    });
+
     test('round-trips, survives damage, and rejects path tricks', () async {
       final s = FileStore(dir);
       await s.write('settings', {'a': 1});

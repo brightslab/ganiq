@@ -1,6 +1,6 @@
 # Technical and quality audit
 
-OmniCalc 1.0.0, 25 December 2026. Test machine: Windows 11, i7-13700HX,
+Ganiq 1.0.0, 25 December 2026. Test machine: Windows 11, i7-13700HX,
 RTX 4050 laptop, 60 Hz.
 
 **Verdict: the Windows app is ready to use. The Android app is built and its
@@ -10,7 +10,7 @@ the GitHub workflow are written but have not been run either.
 | Check | Result |
 |---|---|
 | Static analysis | 0 issues |
-| Automated tests | 269 of 269 pass |
+| Automated tests | 270 of 270 pass |
 | Web app | Calculation tests (189) pass as JavaScript; screens checked in a Chromium browser at iPhone size; **not tested on an iPhone** |
 | Windows release app | Built, started, closed cleanly |
 | Android APK | Built; signature and 16 KB alignment verified |

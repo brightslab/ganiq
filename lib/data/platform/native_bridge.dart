@@ -1,4 +1,4 @@
-/// The few platform services OmniCalc needs, without third-party plugins.
+/// The few platform services Ganiq needs, without third-party plugins.
 library;
 
 import 'dart:typed_data';
@@ -14,7 +14,7 @@ export 'platform_types.dart';
 class NativeBridge {
   const NativeBridge();
 
-  /// App-private storage: `files/` on Android, %APPDATA%\OmniCalc on Windows,
+  /// App-private storage: `files/` on Android, %APPDATA%\Ganiq on Windows,
   /// the site's own storage in a browser.
   Future<KeyValueStore> openStore() => platform.openStore();
 
